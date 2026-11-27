@@ -1,0 +1,68 @@
+// 用老師同學員確認過嘅例子核對計算核心：node tests/engine.test.js
+globalThis.self = globalThis;
+globalThis.solarLunar = require('../js/vendor/solarlunar.min.js');
+const E = require('../js/engine.js');
+let fail = 0;
+function eq(name, got, want) {
+  const ok = JSON.stringify(got) === JSON.stringify(want);
+  if (!ok) fail++;
+  console.log((ok ? 'PASS ' : 'FAIL ') + name + (ok ? '' : `\n   got:  ${JSON.stringify(got)}\n   want: ${JSON.stringify(want)}`));
+}
+const names = r => r.pairs.map(p => E.STARS[p.star].name);
+const disp = r => r.pairs.map(p => p.display);
+
+// 出生日期（學員確認）
+eq('1963-08-20 → 52702', E.birthCode('1963-08-20').code, '52702');
+eq('1985-09-16 → 74802', E.birthCode('1985-09-16').code, '74802');
+eq('2003-01-05 → 321203（年份用新曆年）', E.birthCode('2003-01-05').code, '321203');
+eq('2000 年減 1911', E.birthCode('2000-06-01').yearNum, 89);
+eq('2001 年減 1971', E.birthCode('2001-06-01').yearNum, 30);
+let r = E.analyse('birth', '1963-08-20');
+eq('52702 拆法：伏天天天', names(r), ['伏位', '天醫', '天醫', '天醫']);
+eq('52702 命格：天醫', E.STARS[r.mingge.star].name, '天醫');
+
+// 身份證（學員確認例子）
+r = E.analyse('id', 'K368717(1)');
+eq('K368717(1) 數串', r.digits, '113687171');
+eq('K368717(1) 組', disp(r), ['11', '13', '36', '68', '87', '71', '17', '71']);
+eq('K368717(1) 第二輪 48–53 歲 11 跟上一段禍害', [r.cycles[8].from, r.cycles[8].pair.pair, E.STARS[r.cycles[8].star].name], [48, '11', '禍害']);
+eq('流年分段', r.cycles.slice(0, 4).map(c => c.from + '-' + c.to), ['0-13', '13-18', '18-23', '23-28']);
+eq('流年去到 98 歲', r.cycles[r.cycles.length - 1].to, 98);
+r = E.analyse('id', 'D274267(A)');
+eq('D274267(A) 數串（核對碼 A＝01）', r.digits, '0427426701');
+r = E.analyse('id', 'C235456(8)');
+eq('C2354568 刪中間 5', r.digits, '0323468');
+
+// 手機（教材例子 6468 9726）
+r = E.analyse('phone', '6468 9726');
+eq('64689726', names(r), ['禍害', '禍害', '天醫', '禍害', '五鬼', '天醫', '延年']);
+r = E.analyse('phone', '91558881');
+eq('91558881 組', disp(r), ['91', '1558', '88', '88', '81']);
+eq('91558881 計分 五鬼 350', [r.scores.total.wugui, r.scores.total.yannian, E.STARS[r.scores.top].name], [350, 100, '五鬼']);
+
+// 車牌（老師例子）
+r = E.analyse('plate', 'A9A353');
+eq('A9A353 → 19 91 13 353', disp(r), ['19', '91', '13', '353']);
+eq('A9A353 星', names(r), ['延年', '延年', '天醫', '天醫']);
+r = E.analyse('plate', '14099');
+eq('14099 → 14 409 99', disp(r), ['14', '409', '99']);
+eq('14099 星', names(r), ['生氣', '天醫', '天醫']);
+r = E.analyse('plate', '27572');
+eq('27572 → 27 757 72', disp(r), ['27', '757', '72']);
+eq('27572 全部天醫', names(r), ['天醫', '天醫', '天醫']);
+r = E.analyse('plate', '14319');
+eq('14319', names(r), ['生氣', '延年', '天醫', '延年']);
+
+// 字母
+eq('車牌 A＝1', E.letterValue('A', 'plate'), '1');
+eq('身份證 A＝01', E.letterValue('A', 'id'), '01');
+eq('其他 K＝11', E.letterValue('K', 'other'), '11');
+
+// 流年現時段（虛歲＋中秋）
+r = E.analyse('id', 'K368717(1)');
+let cs = E.currentSegment(r.cycles, '1990-03-01', '2026-11-27');
+eq('1990-03-01 於 2026-11-27 虛歲 37', cs.xu, 37);
+eq('中秋後', cs.afterMidAutumn, true);
+
+console.log(fail ? `\n${fail} 項唔啱` : '\n全部通過');
+process.exit(fail ? 1 : 0);
