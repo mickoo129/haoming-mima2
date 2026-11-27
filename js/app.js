@@ -69,8 +69,39 @@
   }
 
   /* ---------- 結果 ---------- */
+  var SN = E.STAR_ORDER.map(function (k) { return { n: S[k].name, c: S[k].pol === '吉' ? 'j' : S[k].pol === '凶' ? 'x' : 'f' }; });
+  function colorStars(t) {
+    var h = esc(t);
+    SN.forEach(function (o) { h = h.split(o.n).join('<span class="sn ' + o.c + '">' + o.n + '</span>'); });
+    return h;
+  }
+  /* 重點：冒號後面嘅後果；冇冒號嘅定律句，第一個逗號後面嘅後果；括號入面唔計 */
+  function findOut(t, re, from) {
+    var depth = 0;
+    for (var i = from || 0; i < t.length; i++) {
+      var ch = t.charAt(i);
+      if (!depth && re.test(ch)) return i;
+      if (ch === '（' || ch === '「' || ch === '【') depth++;
+      else if (ch === '）' || ch === '」' || ch === '】') depth = Math.max(0, depth - 1);
+    }
+    return -1;
+  }
+  function wrapBold(t, a, b) { return colorStars(t.slice(0, a)) + '<strong>' + colorStars(t.slice(a, b)) + '</strong>' + colorStars(t.slice(b)); }
+  function emph(t) {
+    var k = t.indexOf('批斷問題：');
+    if (k >= 0) { var e = t.indexOf('。', k); return wrapBold(t, k + 5, e < 0 ? t.length : e); }
+    var i = findOut(t, /：/);
+    if (i < 0 || i > 30) {
+      i = /^(手機號碼|號碼中|凡|手機尾號|凶星|在任何位置|老年人|個人命格)/.test(t) ? findOut(t, /，/) : -1;
+    }
+    if (i < 0) return colorStars(t);
+    var j = findOut(t, /[。；（【]/, i + 1); if (j < 0) j = t.length;
+    if (j - i - 1 > 46) { var c = findOut(t, /[，、]/, i + 1); if (c > i + 2 && c - i - 1 <= 46) j = c; else return colorStars(t); }
+    if (j - i - 1 < 2) return colorStars(t);
+    return wrapBold(t, i + 1, j);
+  }
   function rowHtml(x) {
-    return '<div class="row ' + x.lv + '">' + esc(x.t) + '<div class="meta">' + src(x.src) + (x.hit ? '<span class="hit">命中 ' + esc(x.hit) + '</span>' : '') + '</div></div>';
+    return '<div class="row ' + x.lv + '">' + emph(x.t) + ' <span class="meta">' + src(x.src) + (x.hit ? '<span class="hit">命中 ' + esc(x.hit) + '</span>' : '') + '</span></div>';
   }
   function secHtml(id, title, lead, inner, n, grp) {
     return '<section class="sec" data-g="' + (grp == null ? 0 : grp) + '" id="' + id + '"><h2>' + esc(title) + (n != null ? '<em>' + n + ' 項</em>' : '') + '</h2>' + (lead ? '<p class="lead">' + lead + '</p>' : '') + inner + '</section>';
@@ -117,6 +148,7 @@
       if (seenW[t]) return; seenW[t] = 1; watch.push([s.id, t]);
     }); });
     if (watch.length) h += '<div class="watch"><b>要留意</b>' + watch.slice(0, 6).map(function (w) { return '<a href="#s-' + w[0] + '">' + esc(w[1]) + '</a>'; }).join('') + (watch.length > 6 ? '<span>另有 ' + (watch.length - 6) + ' 項，見下面紅色標示</span>' : '') + '</div>';
+    h += '<p class="colorkey"><span class="ck x"></span>紅：凶，要避免　<span class="ck w"></span>金：留意　<span class="ck j"></span>綠：吉　<span class="hit">命中</span> 這組號碼確實出現的數字</p>';
     h += '<div class="printbar"><button type="button" data-print="all">列印全部</button><button type="button" data-print="brief">精簡列印</button><span>精簡列印只印命盤、要留意及警示部分' + (k === 'id' ? '及流年' : '') + '</span></div>';
     h += '</div>' + luoshu(res) + '</div>';
 
@@ -235,7 +267,10 @@
       '車牌「共同數不看，只看變異數」：現時理解為重複數字（如 353 的 33）作伏位跟前，與老師例子 A9A353 一致。',
       '「流年運勢」五點筆記原圖未在資料夾，文字取自舊工具轉錄。',
       '絕命深度筆記寫「47，38（三、四級的低能量）」，47、38 屬六煞；絕命三、四級為 48、37。',
-      '「太多天醫」以 3 組或以上計；「凶星太多」以 2 組或以上計：教材未寫明數目，屬系統設定。'
+      '「太多天醫」以 3 組或以上計；「凶星太多」以 2 組或以上計：教材未寫明數目，屬系統設定。',
+      '「號碼中沒有『生氣＋天醫』」：現時缺其中一顆就顯示；如老師的意思是兩顆都沒有才算，需要更改。',
+      '吉星後接凶星：延年＋絕命原列 192、876、261，延年＋六煞原列 194、872、268，拆出來都不是該組合，已刪去，只保留 348、347。',
+      '騙子號五鬼＋禍害原列 637（拆出為五鬼＋絕命）、女性滑胎例子 1082（拆出為五鬼＋生氣）：保留原文，但不用作比對。'
     ].map(function (t) { return '<div class="row warn pending">' + esc(t) + '</div>'; }).join('') + '</div>';
     h += '<p class="legendline">出處：' + ['jc', 'bj', 'zl', 'xy', 'xt'].map(src).join('') + '</p></div>';
     $('rules').innerHTML = h;

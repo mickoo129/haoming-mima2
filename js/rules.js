@@ -75,7 +75,7 @@
     var it = [];
     D.PHONE_RULE_TEXT.order.forEach(function (t) { it.push(item(t, 'jc', 'info')); });
     if (has(res, 'tianyi')) it.push(item('天醫（婚姻／財運）：' + D.STAR.tianyi.love + '；' + D.STAR.tianyi.wealth, 'jc', 'ok'));
-    else it.push(item('號碼中沒有「天醫」：財運不理想，賺錢辛苦，婚姻不和諧。', 'jc', 'warn'));
+    else it.push(item('號碼中沒有「天醫」（後果見「手機定律」）。', 'jc', 'warn'));
     if (has(res, 'yannian')) it.push(item('延年（事業／專業）：' + D.STAR.yannian.job, 'jc', 'ok'));
     if (has(res, 'jueming')) it.push(item('絕命（錢的來去）：' + D.STAR.jueming.wealth, 'jc', 'warn'));
     return sec('order', '分析手機號碼的次序', it);
@@ -84,23 +84,23 @@
   function phoneLaws(res) {
     var it = [], d = res.digits, last4 = d.slice(-4), last = res.last;
     var zeros = (d.match(/0/g) || []).length;
-    if (last4.indexOf('0') >= 0) it.push(item('手機號碼最後 4 個位不可以為 0（最後 4 位：' + last4 + '）', 'jc', 'bad', last4));
+    if (last4.indexOf('0') >= 0) it.push(item('手機號碼最後 4 個位不可以為 0', 'jc', 'bad', last4));
     var p4 = E.bridgePairs(last4, 'phone').filter(function (p) { return p.rawStar && isX(p.rawStar); });
-    if (p4.length) it.push(item('手機號碼最後 4 個位絕對不可以是凶星（' + p4.map(function (p) { return p.display + ' ' + nm(p.rawStar); }).join('、') + '）', 'jc', 'bad'));
+    if (p4.length) it.push(item('手機號碼最後 4 個位絕對不可以是凶星（' + p4.map(function (p) { return nm(p.rawStar); }).join('、') + '）', 'jc', 'bad', p4.map(function (p) { return p.display; }).join('、')));
     if (zeros >= 2) it.push(item('手機號碼多個 2 個 0，成為別人踏腳石（號碼中有 ' + zeros + ' 個 0）', 'jc', 'bad'));
     if (!has(res, 'tianyi')) it.push(item('號碼中沒有「天醫」（13，27，49，68），財運不理想，賺錢辛苦，婚姻不和諧', 'jc', 'warn'));
     if (!has(res, 'shengqi') || !has(res, 'tianyi')) it.push(item('號碼中沒有「生氣＋天醫」，缺乏貴人運，還是靠自己，賺錢比較辛苦' + (!has(res, 'shengqi') && !has(res, 'tianyi') ? '（生氣、天醫都沒有）' : !has(res, 'shengqi') ? '（缺生氣）' : '（缺天醫）'), 'jc', 'warn'));
     var wj = adj(res, 'wugui', 'jueming').concat(hitsIn(res, ['218', '812']));
     if (wj.length) it.push(item('手機號碼出現「五鬼＋絕命」，如 218，812，容易引發身體差，絕症等', 'jc', 'bad', wj.join('、')));
     if ((res.rawCounts.tianyi || 0) >= 3) it.push(item('手機號碼出現太多「天醫」（' + res.rawCounts.tianyi + ' 組），容易引發心臟，血管問題【「太多」以 3 組或以上計，系統設定】', 'jc', 'warn'));
-    if (/0$/.test(d)) it.push(item('手機號碼不能以 0 結尾，結局一場空', 'jc', 'bad'));
+    if (/0$/.test(d)) it.push(item('手機號碼不能以 0 結尾，結局一場空', 'jc', 'bad', d.slice(-2)));
     var endTxt = { wugui: '損財富，出意外', liusha: '損財富，傷婚姻', huohai: '招小人，傷身體', jueming: '損財富，出意外' };
-    if (endTxt[last.star]) it.push(item('手機號碼不能以' + nm(last.star) + '結尾，' + endTxt[last.star] + '（最後一組：' + last.display + '）', 'jc', 'bad', last.display));
+    if (endTxt[last.star]) it.push(item('手機號碼不能以' + nm(last.star) + '結尾，' + endTxt[last.star], 'jc', 'bad', last.display));
     /* 絕對不能用的磁場 */
     var x0 = res.pairs.filter(function (p) { return p.has0 && p.rawStar && isX(p.rawStar); });
-    if (x0.length) it.push(item('絕對不能用的磁場：四凶星中間有 0（' + x0.map(function (p) { return p.display + ' ' + nm(p.rawStar); }).join('、') + '）', 'jc', 'bad'));
+    if (x0.length) it.push(item('絕對不能用的磁場：四凶星中間有 0', 'jc', 'bad', x0.map(function (p) { return p.display + ' ' + nm(p.rawStar); }).join('、')));
     var t0 = res.pairs.filter(function (p) { return p.has0 && p.rawStar === 'tianyi'; });
-    if (t0.length) it.push(item('絕對不能用的磁場：天醫中間有 0（' + t0.map(function (p) { return p.display; }).join('、') + '）', 'jc', 'bad'));
+    if (t0.length) it.push(item('絕對不能用的磁場：天醫中間有 0', 'jc', 'bad', t0.map(function (p) { return p.display; }).join('、')));
     var big = []; var tw = adj(res, 'tianyi', 'wugui'); if (tw.length) big.push('天醫＋五鬼 ' + tw.join('、'));
     var wj2 = adj(res, 'wugui', 'jueming'); if (wj2.length) big.push('五鬼＋絕命 ' + wj2.join('、'));
     if (last.star === 'wugui') big.push('五鬼在尾 ' + last.display);
@@ -110,16 +110,16 @@
     var sm = adj(res, 'wugui', 'liusha'); if (sm.length) it.push(item('小凶：五鬼＋六煞 ' + sm.join('、'), 'jc', 'warn'));
     ['jueming', 'wugui'].forEach(function (k) {
       var run = []; for (var i = 1; i < res.pairs.length; i++) if (res.pairs[i].rawStar === k && res.pairs[i - 1].rawStar === k) run.push(res.pairs[i - 1].display + '／' + res.pairs[i].display);
-      if (run.length) it.push(item(k === 'jueming' ? '絕命連號：官司牢獄（' + run.join('、') + '）' : '五鬼連號：人生際遇變化多（' + run.join('、') + '）', 'jc', 'bad'));
+      if (run.length) it.push(item(k === 'jueming' ? '絕命連號：官司牢獄' : '五鬼連號：人生際遇變化多', 'jc', 'bad', run.join('、')));
     });
     if (last.star === 'shengqi') it.push(item('手機尾號有生氣，容易受騙', 'jc', 'warn'));
     var x0next = []; res.pairs.forEach(function (p, i) { var nx = res.pairs[i + 1]; if (isX(p.star) && ((nx && nx.has0) || (!nx && p.trail && p.trail.indexOf('0') >= 0))) x0next.push(p.display); });
-    if (x0next.length) it.push(item('凶星後面為 0，代表達到頂點（' + x0next.join('、') + '）', 'jc', 'bad'));
+    if (x0next.length) it.push(item('凶星後面為 0，代表達到頂點', 'jc', 'bad', x0next.join('、')));
     var hi = res.pairs.filter(function (p) { return ['17', '71', '89', '98'].indexOf(p.pair) >= 0; });
-    if (hi.length) it.push(item('高能量禍害的數字 17，89，你和他爭吵，說不過他，心服口不服（' + hi.map(function (p) { return p.display; }).join('、') + '）', 'jc', 'warn'));
+    if (hi.length) it.push(item('高能量禍害的數字 17，89，你和他爭吵，說不過他，心服口不服', 'jc', 'warn', hi.map(function (p) { return p.display; }).join('、')));
     if (res.last.star !== 'yannian') it.push(item('凡不是以延年結尾的，都花錢太快，存不住錢【教材原屬「守不住錢財的密碼特徵」】', 'jc', 'warn'));
     var badN = 0; XIONG.forEach(function (k) { badN += res.rawCounts[k] || 0; });
-    return sec('laws', '手機定律（只列出這組號碼有觸發的）', it, { intro: '教材「如何看手機號碼的好壞」、「絕對定律」、「絕對不能用的磁場」。' });
+    return sec('laws', '手機定律', it, { intro: '只列出這組號碼有觸發的。教材「如何看手機號碼的好壞」、「絕對定律」、「絕對不能用的磁場」。' });
   }
 
   function zeroSection(res) {
@@ -144,7 +144,7 @@
         it.push(item(D.WOMEN_BAN.married, 'jc', 'bad')); it.push(item(D.WOMEN_BAN.single, 'jc', 'bad'));
       }
       if (res.pairs.some(function (p) { return p.pair === '19' || p.pair === '91'; })) it.push(item('大延年（19／91）至陽至剛，女性一定不能使用：' + D.BIG_YANNIAN_FEMALE.map(function (t, i) { return (i + 1) + '、' + t; }).join('；'), 'jc', 'bad'));
-      var mis = hitsIn(res, ['2108', '1082', '8102', '2018']).concat(adj(res, 'wugui', 'jueming'));
+      var mis = hitsIn(res, ['2108', '8102', '2018']).concat(adj(res, 'wugui', 'jueming'));
       if (mis.length) it.push(item(P[1], 'jc', 'bad', mis.join('、')));
       var wh = hitsIn(res, ['817', '971']); if (wh.length) it.push(item('五鬼＋禍害，比如 817、971（容易滑胎流產）', 'jc', 'bad', wh.join('、')));
       if ((res.rawCounts.jueming || 0) >= 2 || (res.rawCounts.yannian || 0) >= 2) it.push(item(P[2] + '【「多個／磁場重」以 2 組或以上計，系統設定】', 'jc', 'warn'));
@@ -242,7 +242,7 @@
     }
     if (k === 'wugui') D.WUGUI_NOTE.forEach(function (t) { it.push(item(t, 'bj', 'warn')); });
     if (!it.length) return null;
-    return sec('tail', '手機尾號看個人性格特質（尾段：' + res.last.display + ' ' + nm(k) + '）', it);
+    return sec('tail', '手機尾號性格', it, { intro: '手機尾號可看出個人性格特質。尾段：' + res.last.display + ' ' + nm(k) + '。' });
   }
 
   function salesSection(res) {
@@ -282,7 +282,7 @@
     if (profile !== 'female' && sc > 100) it.push(item(D.NOTES.manJue + '（這組 ' + sc + ' 分' + (profile === 'male' ? '' : '，適用於男性') + '）', 'bj', 'bad'));
     if (res.digits.indexOf('121') >= 0) it.push(item(D.NOTES.jue121, 'bj', 'warn', '121'));
     ['intro', 'energy', 'three', 'rule', 'money', 'invest', 'job'].forEach(function (k) { it.push(item(J[k], 'bj', 'info')); });
-    return sec('jueming', '絕命深度分析（筆記）', it);
+    return sec('jueming', '絕命深度分析', it, { intro: '老師筆記，只用於手機。' });
   }
 
   function y2026Section(res, today) {
@@ -323,7 +323,7 @@
     present(res).forEach(function (k) { if (D.PLATE[k]) it.push(item(nm(k) + '：' + D.PLATE[k], 'jc', 'bad')); });
     D.PLATE_COMBO.forEach(function (c) { if (has(res, c.a) && has(res, c.b)) it.push(item(c.t, 'jc', 'bad')); });
     var l16 = res.pairs.filter(function (p) { return p.pair === '16' || p.pair === '61'; }); if (l16.length) it.push(item(D.PLATE_LIUSHA, 'bj', 'warn', l16.map(function (p) { return p.display; }).join('、')));
-    var w0 = res.pairs.filter(function (p) { return p.notes.join().indexOf('後面接 0') >= 0; }); if (w0.length) it.push(item('0 緊接前一組會減弱該組能量（' + w0.map(function (p) { return p.display + ' ' + nm(p.star); }).join('、') + '）', 'xy', 'warn'));
+    var w0 = res.pairs.filter(function (p) { return p.notes.join().indexOf('後面接 0') >= 0; }); if (w0.length) it.push(item('0 緊接前一組會減弱該組能量', 'xy', 'warn', w0.map(function (p) { return p.display + ' ' + nm(p.star); }).join('、')));
     if (!it.length) it.push(item('這組沒有出現教材車牌頁所列的四凶星及組合。', 'xt', 'ok'));
     return sec('plate', '車牌：出行安危', it, { intro: '教材「車牌」頁：看開車、出行、車上人事與安危。' });
   }
@@ -407,13 +407,18 @@
 
   function summary(res, sections) {
     var it = [];
-    var ji = 0, xi = 0; res.pairs.forEach(function (p) { if (S[p.star].pol === '吉') ji++; else if (S[p.star].pol === '凶') xi++; });
+    var ji = 0, xi = 0, fu = 0, fol = 0;
+    res.pairs.forEach(function (p) {
+      var isFu = !p.rawStar || p.rawStar === 'fuwei';
+      if (isFu) { fu++; if (p.follow) fol++; }
+      else if (S[p.star].pol === '吉') ji++; else if (S[p.star].pol === '凶') xi++;
+    });
     if (res.kind === 'birth') it.push('先天命格：' + nm(res.mingge.star) + '命格');
     else if (res.kind !== 'id') {
       var tail0 = /0$/.test(res.digits);
       it.push('最後一組：「' + res.last.display + '」' + nm(res.last.star) + '（' + (tail0 ? '尾 0' : S[res.last.star].pol) + '）');
     }
-    it.push('吉星 ' + ji + ' 組、凶星 ' + xi + ' 組、伏位 ' + (res.pairs.length - ji - xi) + ' 組');
+    it.push('吉星 ' + ji + ' 組、凶星 ' + xi + ' 組、伏位 ' + fu + ' 組' + (fol ? '（其中 ' + fol + ' 組已跟前一組）' : ''));
     var miss = ['shengqi', 'tianyi', 'yannian'].filter(function (k) { return !res.counts[k]; });
     if (miss.length) it.push('缺少：' + miss.map(nm).join('、'));
     var bad = 0; sections.forEach(function (s) { s.items.forEach(function (x) { if (x.lv === 'bad') bad++; }); });
