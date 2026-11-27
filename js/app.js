@@ -38,8 +38,22 @@
     catch (e) { $('err').textContent = e.message; $('out').innerHTML = ''; return; }
     var secs = R.build(res, { profile: state.profile, today: new Date() });
     $('out').innerHTML = renderResult(res, secs);
+    beadLines();
     $('out').firstElementChild.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
+
+  /* 珠串換行時，新一行開頭不畫連接線 */
+  function beadLines() {
+    var prev = null;
+    [].forEach.call(document.querySelectorAll('#out .bead'), function (b) {
+      b.classList.toggle('nl', !!prev && b.offsetTop > prev.offsetTop + 4);
+      prev = b;
+    });
+  }
+  var blT = null;
+  window.addEventListener('resize', function () { clearTimeout(blT); blT = setTimeout(beadLines, 120); });
+  window.addEventListener('beforeprint', beadLines);
+  window.addEventListener('afterprint', beadLines);
 
   /* ---------- 洛書九宮軌跡 ---------- */
   var LS = { 4: [0, 0], 9: [1, 0], 2: [2, 0], 3: [0, 1], 5: [1, 1], 7: [2, 1], 8: [0, 2], 1: [1, 2], 6: [2, 2] };
@@ -149,7 +163,7 @@
     }); });
     if (watch.length) h += '<div class="watch"><b>要留意</b>' + watch.slice(0, 6).map(function (w) { return '<a href="#s-' + w[0] + '">' + esc(w[1]) + '</a>'; }).join('') + (watch.length > 6 ? '<span>另有 ' + (watch.length - 6) + ' 項，見下面紅色標示</span>' : '') + '</div>';
     h += '<p class="colorkey"><span class="ck x"></span>紅：凶，要避免　<span class="ck w"></span>金：留意　<span class="ck j"></span>綠：吉　<span class="hit">命中</span> 這組號碼確實出現的數字</p>';
-    h += '<div class="printbar"><button type="button" data-print="all">列印全部</button><button type="button" data-print="brief">精簡列印</button><span>精簡列印只印命盤、要留意及警示部分' + (k === 'id' ? '及流年' : '') + '</span></div>';
+    h += '<div class="printbar"><button type="button" data-print="all">列印全部</button><button type="button" data-print="brief">精簡列印</button><span>精簡列印只印命盤、要留意、警示部分' + (k === 'id' ? '及流年' : '') + (k === 'birth' ? '及先天命格' : '') + '</span></div>';
     h += '</div>' + luoshu(res) + '</div>';
 
     var GNAME = ['警示', '運勢', '實用'];

@@ -84,7 +84,7 @@ button,input{font:inherit;color:inherit}
 /* 數組串珠 */
 .beads{display:flex;flex-wrap:wrap;gap:8px 0;align-items:stretch;margin:14px 0 0}
 .bead{display:flex;flex-direction:column;align-items:center;min-width:64px;padding:0 4px;position:relative}
-.bead+.bead::before{content:"";position:absolute;left:-6px;top:22px;width:12px;height:1.5px;background:var(--hair)}
+.bead+.bead::before{content:"";position:absolute;left:-6px;top:22px;width:12px;height:1.5px;background:var(--hair)}.bead.nl::before{display:none}
 .bead .n{font-family:var(--serif);font-weight:900;font-size:1.2rem;letter-spacing:.06em;border-radius:10px;padding:3px 10px;background:var(--slate-w);color:var(--slate)}
 .bead.吉 .n{background:var(--jade-w);color:var(--jade)}
 .bead.凶 .n{background:var(--cinnabar-w);color:var(--cinnabar)}
@@ -181,4 +181,4 @@ button,input{font:inherit;color:inherit}
   .seg-y{grid-template-columns:70px 1fr}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-@media print{.bar,.ask,.jump,.totop,.printbar{display:none}.printonly{display:block;font-size:.85rem;margin:6px 0 0}body.brief .sec[data-g="1"],body.brief .sec[data-g="2"],body.brief .legendline{display:none}body.brief #flow{display:block}.chart,.row,.star,.seg-y{break-inside:avoid}.sec h2,.sec .lead{break-after:avoid}body{background:#fff}}
+@media print{.bar,.ask,.jump,.totop,.printbar{display:none}.printonly{display:block;font-size:.85rem;margin:6px 0 0}body.brief .sec[data-g="1"],body.brief .sec[data-g="2"],body.brief .legendline{display:none}body.brief #flow,body.brief #s-birth{display:block}.chart,.row,.star,.seg-y{break-inside:avoid}.sec h2,.sec .lead{break-after:avoid}body{background:#fff}}

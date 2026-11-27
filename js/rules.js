@@ -30,6 +30,8 @@
     return { stars: out, n: max };
   }
 
+  function domN(res, k, n) { var raw = res.rawCounts[k] || 0; return n + ' 組' + (raw < n ? '，其中 ' + (n - raw) + ' 組是跟' + nm(k) + '的伏位' : ''); }
+
   /* ---------- 類別角色 ---------- */
   var ROLE = {
     phone: { tag: '後天分身', t: '手機號碼是第二個分身，代表現時這段人生；先天命格有缺乏或不好的地方，可以用手機號碼去彌補。', src: 'xy' },
@@ -268,8 +270,8 @@
       var C = D.COOP[k]; if (C) it.push(item('與' + nm(k) + '星合作：' + C.pts.map(function (t, i) { return '第' + '一二三四'.charAt(i) + '點：' + t; }).join(' ') + ' 建議：' + C.adv, 'jc', 'info'));
     });
     dom.stars.forEach(function (k) {
-      if (D.FRIEND[k]) it.push(item('識人交友 · ' + nm(k) + '多的（' + dom.n + ' 組）：' + D.FRIEND[k], 'jc', 'info'));
-      if (D.NEGOTIATE[k]) it.push(item('合作談判 · ' + nm(k) + '多的（' + dom.n + ' 組）：' + D.NEGOTIATE[k], 'jc', 'info'));
+      if (D.FRIEND[k]) it.push(item('識人交友 · ' + nm(k) + '多的（' + domN(res, k, dom.n) + '）：' + D.FRIEND[k], 'jc', 'info'));
+      if (D.NEGOTIATE[k]) it.push(item('合作談判 · ' + nm(k) + '多的（' + domN(res, k, dom.n) + '）：' + D.NEGOTIATE[k], 'jc', 'info'));
     });
     if (['tianyi', 'shengqi', 'jueming'].some(function (k) { return dom.stars.indexOf(k) >= 0; })) it.push(item('識人交友：' + D.FRIEND.good, 'jc', 'info'));
     return sec('people', '代表人物、合作與識人', it, { intro: '只列出這組號碼有出現的星。' });

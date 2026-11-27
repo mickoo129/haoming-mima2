@@ -77,7 +77,7 @@
       code: code, solar: { y: y, m: m, d: d }, lunar: L, base: base, yearNum: yn,
       explain: y + '年' + m + '月' + d + '日（新曆）→ 萬年曆農曆' + (L.leap ? '閏' : '') + L.month + '月' + L.day + '日；' +
         (L.year !== y ? '（農曆仍屬 ' + L.year + ' 年；年份照老師做法用新曆 ' + y + ' 年）' : '') +
-        y + '－' + base + '＝' + yn + '，接農曆月「' + L.month + '」（個位數不加 0）同日「' + (L.day < 10 ? '0' : '') + L.day + '」（個位數加 0）→ ' + code
+        y + '－' + base + '＝' + yn + '，接農曆月「' + L.month + '」（個位數不加 0）及日「' + (L.day < 10 ? '0' : '') + L.day + '」（個位數加 0）→ ' + code
     };
   }
 
@@ -205,6 +205,7 @@
     var pairs = (kind === 'birth' || kind === 'id') ? slidePairs(d) : bridgePairs(d, kind);
     if (!pairs.length) throw new Error('拆不出任何一組（可能全部是 0 或 5）。');
     var res = { kind: kind, raw: raw, digits: d, prep: prep, pairs: pairs };
+    if (pairs[0].lead) prep.steps.push('開頭的「' + pairs[0].lead + '」前面沒有數字可夾，不成星，由「' + pairs[0].pair.charAt(0) + '」開始配對');
     res.counts = countStars(pairs);
     res.rawCounts = countRaw(pairs);
     res.scores = scoreStars(pairs);
@@ -289,7 +290,12 @@
     var hits = [];
     for (var i = 1; i < pairs.length; i++) {
       var x = pairs[i - 1].star, y = pairs[i].star;
-      if ((x === a && y === b) || (!ordered && x === b && y === a)) hits.push(pairs[i - 1].display + '／' + pairs[i].display);
+      if ((x === a && y === b) || (!ordered && x === b && y === a)) {
+        /* 左邊如果是跟前的伏位，連同它跟的那組一起列出，例 68 88／81 */
+        var k = i - 1, left = [pairs[k].display];
+        while (k > 0 && pairs[k].follow) { k--; left.unshift(pairs[k].display); }
+        hits.push(left.join(' ') + '／' + pairs[i].display);
+      }
     }
     return hits;
   }

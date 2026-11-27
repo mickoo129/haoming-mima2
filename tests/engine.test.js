@@ -75,5 +75,19 @@ let cs = E.currentSegment(r.cycles, '1990-03-01', '2026-11-27');
 eq('1990-03-01 於 2026-11-27 虛歲 37', cs.xu, 37);
 eq('中秋後', cs.afterMidAutumn, true);
 
+// 開頭 0 不成星，步驟有註明
+r = E.analyse('account', '012-345678-905');
+eq('帳號開頭 0 由 12 開始', r.pairs[0].pair, '12');
+eq('帳號開頭 0 有步驟', r.prep.steps.some(s => s.indexOf('開頭的「0」') === 0), true);
+// 組合顯示：左邊伏位連同它跟的那組
+r = E.analyse('phone', '66881314');
+eq('天醫＋五鬼 68 88／81', E.adjacent(r.pairs, 'tianyi', 'wugui'), ['68 88／81', '81／13']);
+// 出生步驟用「及」
+eq('出生步驟書面語', E.analyse('birth', '1948-02-10').prep.steps[0].indexOf('及日「01」') > 0, true);
+// 多的星：註明跟它的伏位
+const Rr = require('../js/rules.js');
+const peo = Rr.build(E.analyse('birth', '1948-02-10'), {}).find(s => s.id === 'people');
+eq('禍害多的註明伏位', peo.items.some(i => i.t.indexOf('禍害多的（3 組，其中 2 組是跟禍害的伏位）') >= 0), true);
+
 console.log(fail ? `\n${fail} 項唔啱` : '\n全部通過');
 process.exit(fail ? 1 : 0);
