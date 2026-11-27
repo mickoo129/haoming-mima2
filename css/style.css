@@ -104,7 +104,10 @@ button,input{font:inherit;color:inherit}
 .lslegend i.o{width:12px;height:12px;border:2px solid #9C7E3A;border-radius:50%}
 
 /* 跳轉列 */
-.jump{position:sticky;top:61px;z-index:10;margin:16px -16px 0;padding:8px 16px;background:rgba(236,240,235,.94);backdrop-filter:blur(6px);display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.jump{position:sticky;top:61px;z-index:10;margin:16px -16px 0;padding:8px 16px;background:rgba(236,240,235,.96);backdrop-filter:blur(6px);display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);scroll-padding:0 16px}
+.jump::after{content:"";flex:none;width:20px}
+.jump a.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.jump a.on i{color:#FFB4AB}
 .jump::-webkit-scrollbar{display:none}
 .jump a{flex:none;text-decoration:none;color:var(--ink);background:var(--sheet);border:1px solid var(--hair);border-radius:999px;padding:4px 12px;font-size:.84rem}
 .jump a i{font-style:normal;color:var(--cinnabar);font-weight:700;margin-left:4px}
@@ -162,7 +165,7 @@ button,input{font:inherit;color:inherit}
 .totop{position:fixed;right:14px;bottom:16px;width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-family:var(--serif);font-weight:900;opacity:0;pointer-events:none;transition:opacity .2s;box-shadow:0 2px 10px rgba(28,36,33,.25)}
 .totop.show{opacity:.9;pointer-events:auto}
 
-@media (min-width:760px){.stars{grid-template-columns:1fr 1fr}}
+@media (min-width:760px){.stars{grid-template-columns:1fr 1fr}.jump{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none;margin:16px 0 0;padding:8px 0;border-radius:0}.jump::after{display:none}html{scroll-padding-top:170px}}
 @media (max-width:620px){
   .chart{grid-template-columns:1fr}
   .luoshu{max-width:240px;margin:0 auto}

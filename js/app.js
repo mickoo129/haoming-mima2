@@ -121,11 +121,12 @@
     h += '</div>' + luoshu(res) + '</div>';
 
     var GNAME = ['警示', '運勢', '實用'];
+    var SHORT = { laws: '手機定律', zero: '後五位 0', profile: '身份', jixiong: '吉後接凶', combo: '組合', lists: '號碼清單', plate: '車牌', account: '銀行', story: '由頭到尾', order: '分析次序', birth: '命格', idnote: '流年看法', tail: '尾號性格', people: '人物與合作', industry: '行業', address: '門牌', other: '其他數字', sales: '銷售', jueming: '絕命深度', y2026: '2026 年', resolve: '化解', plateex: '車牌例子' };
     var groups = [[], [], []];
     if (k === 'id') groups[1].push(['flow', '流年', 0]);
     secs.forEach(function (s) {
       var bad = s.items.filter(function (x) { return x.lv === 'bad'; }).length;
-      groups[g(s.id)].push(['s-' + s.id, s.title.replace(/（.*$/, ''), bad]);
+      groups[g(s.id)].push(['s-' + s.id, SHORT[s.id] || s.title.replace(/（.*$/, ''), bad]);
     });
     groups[1].push(['starsec', '出現的星', 0]);
     h += '<nav class="jump" aria-label="跳到">' + groups.map(function (gr, gi) {
@@ -256,8 +257,18 @@
     window.print();
   });
   window.addEventListener('afterprint', function () { document.body.classList.remove('brief'); });
-  var tt = $('toTop');
-  window.addEventListener('scroll', function () { tt.classList.toggle('show', window.scrollY > 700); }, { passive: true });
+  var tt = $('toTop'), spyT = null;
+  function spy() {
+    var nav = document.querySelector('.jump'); if (!nav) return;
+    var links = nav.querySelectorAll('a'), lim = nav.getBoundingClientRect().bottom + 12, cur = null;
+    [].forEach.call(links, function (a) { var t = document.getElementById(a.getAttribute('href').slice(1)); if (t && t.getBoundingClientRect().top <= lim) cur = a; });
+    [].forEach.call(links, function (a) { a.classList.toggle('on', a === cur); });
+    if (cur && nav.scrollWidth > nav.clientWidth) { var l = cur.offsetLeft - 40; if (Math.abs(nav.scrollLeft - l) > 4) nav.scrollTo({ left: l, behavior: 'smooth' }); }
+  }
+  window.addEventListener('scroll', function () {
+    tt.classList.toggle('show', window.scrollY > 700);
+    clearTimeout(spyT); spyT = setTimeout(spy, 80);
+  }, { passive: true });
   tt.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
   if (!window.solarLunar) $('err').textContent = '萬年曆未能載入，出生日期及流年現時段暫時無法計算，請重新整理。';
   setKind('phone'); renderWiki(); renderRules();
