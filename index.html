@@ -4,64 +4,69 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>好命密碼 · 數字磁場</title>
+<meta name="theme-color" content="#B3362B">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <h1>好命密碼 · 數字磁場</h1>
-    <p class="sub">馮裕博老師課堂計法 · 教材、筆記原文 · 每項註明出處</p>
-  </header>
+<header class="bar">
+  <div class="bar-in">
+    <a class="brand" href="./" aria-label="好命密碼">
+      <img src="favicon.svg" alt="" width="34" height="34">
+      <span><b>好命密碼</b><small>數字磁場 · 馮裕博老師計法</small></span>
+    </a>
+    <nav class="seg" role="tablist" aria-label="頁面">
+      <button class="on" data-tab="analyse" type="button">分析</button>
+      <button data-tab="wiki" type="button">八星百科</button>
+      <button data-tab="rules" type="button">計法</button>
+    </nav>
+  </div>
+</header>
 
-  <nav class="tabs" role="tablist">
-    <button class="tab on" data-tab="analyse" type="button">分析</button>
-    <button class="tab" data-tab="wiki" type="button">八大磁場百科</button>
-    <button class="tab" data-tab="rules" type="button">計法與出處</button>
-  </nav>
-
+<main class="wrap">
   <section id="tab-analyse" class="panel on">
-    <div class="card">
-      <h2 class="card-t">1. 選擇號碼類別</h2>
-      <div class="pills" id="kinds">
-        <button type="button" class="pill on" data-kind="phone">手機號碼</button>
-        <button type="button" class="pill" data-kind="id">身份證</button>
-        <button type="button" class="pill" data-kind="birth">出生日期</button>
-        <button type="button" class="pill" data-kind="plate">車牌</button>
-        <button type="button" class="pill" data-kind="address">門牌</button>
-        <button type="button" class="pill" data-kind="account">銀行帳號／密碼</button>
-        <button type="button" class="pill" data-kind="other">其他數字</button>
+    <form class="ask" id="ask" autocomplete="off">
+      <div class="kinds" id="kinds" role="radiogroup" aria-label="號碼類別">
+        <button type="button" class="on" data-kind="phone">手機</button>
+        <button type="button" data-kind="id">身份證</button>
+        <button type="button" data-kind="birth">出生日期</button>
+        <button type="button" data-kind="plate">車牌</button>
+        <button type="button" data-kind="address">門牌</button>
+        <button type="button" data-kind="account">銀行／密碼</button>
+        <button type="button" data-kind="other">其他</button>
       </div>
       <p class="role" id="roleHint"></p>
 
-      <div id="profileBox">
-        <h2 class="card-t">2. 使用者身份（只用於手機，可不選）</h2>
-        <div class="pills" id="profiles">
-          <button type="button" class="pill" data-profile="male">男性</button>
-          <button type="button" class="pill" data-profile="female">女性</button>
-          <button type="button" class="pill" data-profile="student">學生</button>
-          <button type="button" class="pill" data-profile="elder">老年人</button>
+      <div class="field" id="textBox">
+        <input id="num" type="text" inputmode="text" placeholder="98764321" aria-label="號碼">
+        <button type="submit" class="go">解讀</button>
+      </div>
+      <div class="field" id="dateBox" hidden>
+        <input id="birth" type="date" min="1900-01-31" max="2100-12-31" aria-label="出生日期（新曆）">
+        <button type="submit" class="go">解讀</button>
+      </div>
+      <p class="hint" id="dateHint" hidden>輸入新曆日期，系統會用萬年曆轉成農曆月日。</p>
+
+      <div class="extra" id="profileBox">
+        <span>使用者</span>
+        <div class="mini" id="profiles">
+          <button type="button" data-profile="male">男性</button>
+          <button type="button" data-profile="female">女性</button>
+          <button type="button" data-profile="student">學生</button>
+          <button type="button" data-profile="elder">老年人</button>
         </div>
       </div>
-
-      <h2 class="card-t" id="inputTitle">2. 輸入號碼</h2>
-      <div id="textBox">
-        <input id="num" type="text" inputmode="text" autocomplete="off" placeholder="例如 98764321">
-      </div>
-      <div id="dateBox" hidden>
-        <label class="lbl" for="birth">出生日期（新曆）</label>
-        <input id="birth" type="date" min="1900-01-31" max="2100-12-31">
-        <p class="muted">系統會用萬年曆轉成農曆月日。</p>
-      </div>
-      <div id="idBirthBox" hidden>
-        <label class="lbl" for="idBirth">出生日期（可不填）：填寫後會計算現在正處於哪一段流年</label>
+      <div class="extra col" id="idBirthBox" hidden>
+        <label for="idBirth">出生日期（可不填，用來找出現在這一段流年）</label>
         <input id="idBirth" type="date" min="1900-01-31" max="2100-12-31">
       </div>
       <p class="err" id="err" role="alert"></p>
-      <div class="btns">
-        <button type="button" class="btn main" id="go">解讀</button>
-        <button type="button" class="btn" id="clear">清除</button>
-      </div>
-    </div>
+    </form>
 
     <div id="out"></div>
   </section>
@@ -70,8 +75,8 @@
   <section id="tab-rules" class="panel"><div id="rules"></div></section>
 
   <footer class="foot">僅供參考。身體不適請看醫生；財務及法律決定請諮詢專業人士。</footer>
-</div>
-<button type="button" id="toTop" class="totop" aria-label="回到頂部">↑</button>
+</main>
+<button type="button" id="toTop" class="totop" aria-label="回到頂部">頂</button>
 
 <script src="js/vendor/solarlunar.min.js"></script>
 <script src="js/engine.js"></script>
