@@ -409,7 +409,10 @@
     var it = [];
     var ji = 0, xi = 0; res.pairs.forEach(function (p) { if (S[p.star].pol === '吉') ji++; else if (S[p.star].pol === '凶') xi++; });
     if (res.kind === 'birth') it.push('先天命格：' + nm(res.mingge.star) + '命格');
-    else if (res.kind !== 'id') it.push('最後一組：「' + res.last.display + '」' + nm(res.last.star) + '（' + S[res.last.star].pol + '）');
+    else if (res.kind !== 'id') {
+      var tail0 = /0$/.test(res.digits);
+      it.push('最後一組：「' + res.last.display + '」' + nm(res.last.star) + '（' + (tail0 ? '尾 0' : S[res.last.star].pol) + '）');
+    }
     it.push('吉星 ' + ji + ' 組、凶星 ' + xi + ' 組、伏位 ' + (res.pairs.length - ji - xi) + ' 組');
     var miss = ['shengqi', 'tianyi', 'yannian'].filter(function (k) { return !res.counts[k]; });
     if (miss.length) it.push('缺少：' + miss.map(nm).join('、'));

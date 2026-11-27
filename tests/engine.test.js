@@ -40,6 +40,15 @@ r = E.analyse('phone', '91558881');
 eq('91558881 組', disp(r), ['91', '1558', '88', '88', '81']);
 eq('91558881 計分 五鬼 350', [r.scores.total.wugui, r.scores.total.yannian, E.STARS[r.scores.top].name], [350, 100, '五鬼']);
 
+r = E.analyse('phone', '+852 9876 4321');
+eq('+852 去掉區號', r.digits, '98764321');
+r = E.analyse('phone', '0085298764321');
+eq('00852 去掉區號', r.digits, '98764321');
+eq('8 位手機冇警告', E.analyse('phone', '98764321').prep.warns.length, 0);
+eq('30 位手機有警告', E.analyse('phone', '9'.repeat(30)).prep.warns.length, 1);
+eq('身份證冇字母有警告', E.analyse('id', '12345678').prep.warns.length, 1);
+eq('1975-01-29 註明農曆仍屬 1974 年', E.birthCode('1975-01-29').explain.indexOf('農曆仍屬 1974 年') >= 0, true);
+
 // 車牌（老師例子）
 r = E.analyse('plate', 'A9A353');
 eq('A9A353 → 19 91 13 353', disp(r), ['19', '91', '13', '353']);

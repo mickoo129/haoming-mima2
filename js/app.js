@@ -65,67 +65,74 @@
     var first = res.pairs[0].pair.charAt(0), start = LS[first] ? c(first) : null;
     var st = start ? '<circle cx="' + start[0] + '" cy="' + start[1] + '" r="19" fill="none" stroke="#9C7E3A" stroke-width="2"/>' : '';
     return '<div class="luoshu"><svg viewBox="0 0 200 200" role="img" aria-label="號碼在洛書九宮的軌跡"><rect x="1" y="1" width="198" height="198" rx="14" fill="#F3F5F1" stroke="#D2DAD4"/>' +
-      '<path d="M67 1V199M133 1V199M1 67H199M1 133H199" stroke="#E2E8E3"/>' + rings + lines + st + cells + '</svg><p>洛書九宮軌跡：綠吉、紅凶、虛線為伏位；金圈為起點</p></div>';
+      '<path d="M67 1V199M133 1V199M1 67H199M1 133H199" stroke="#E2E8E3"/>' + rings + lines + st + cells + '</svg><p>號碼在洛書九宮的走法</p><ul class="lslegend"><li><i class="j"></i>吉</li><li><i class="x"></i>凶</li><li><i class="f"></i>伏位</li><li><i class="o"></i>起點</li></ul></div>';
   }
 
   /* ---------- 結果 ---------- */
   function rowHtml(x) {
     return '<div class="row ' + x.lv + '">' + esc(x.t) + '<div class="meta">' + src(x.src) + (x.hit ? '<span class="hit">命中 ' + esc(x.hit) + '</span>' : '') + '</div></div>';
   }
-  function secHtml(id, title, lead, inner, n) {
-    return '<section class="sec" id="' + id + '"><h2>' + esc(title) + (n != null ? '<em>' + n + ' 項</em>' : '') + '</h2>' + (lead ? '<p class="lead">' + lead + '</p>' : '') + inner + '</section>';
+  function secHtml(id, title, lead, inner, n, grp) {
+    return '<section class="sec" data-g="' + (grp == null ? 0 : grp) + '" id="' + id + '"><h2>' + esc(title) + (n != null ? '<em>' + n + ' 項</em>' : '') + '</h2>' + (lead ? '<p class="lead">' + lead + '</p>' : '') + inner + '</section>';
   }
 
   function renderResult(res, secs) {
     var k = res.kind, h = '';
     var sum = R.summary(res, secs);
-    h += '<div class="chart"><div><span class="kind">' + esc(R.ROLE[k].tag) + '</span>';
+    var GROUP = { laws: 0, zero: 0, profile: 0, jixiong: 0, combo: 0, lists: 0, plate: 0, account: 0, story: 1, order: 1, birth: 1, idnote: 1, tail: 1, people: 1, industry: 1, address: 1, other: 1, sales: 2, jueming: 2, y2026: 2, resolve: 2, plateex: 2 };
+    function g(id) { return GROUP[id] != null ? GROUP[id] : 1; }
+
+    h += '<div class="chart"><div class="lhs"><span class="kind">' + esc(R.ROLE[k].tag) + '</span>';
+    h += '<p class="printonly">列印日期：' + new Date().toLocaleDateString('zh-HK') + '　紅＝凶、綠＝吉、灰＝伏位</p>';
     h += '<div class="bignum">' + esc(res.digits) + '</div>';
     var steps = (res.prep.steps || []).slice();
     if (k === 'phone' && state.profile) steps.push('使用者：' + D.PROFILE_NAME[state.profile]);
     if (steps.length) h += '<ul class="steps">' + steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>';
-    h += '<ul class="verdict">' + sum.map(function (s) {
-      var cls = /凶）|缺少|凶的提示/.test(s) ? 'x' : (/吉）|命格/.test(s) ? 'j' : '');
-      return '<li class="' + cls + '">' + esc(s) + '</li>';
-    }).join('') + '</ul>';
-    var watch = [], seenW = {};
-    secs.forEach(function (s) { s.items.forEach(function (x) {
-      if (x.lv !== 'bad') return;
-      var t = x.t.replace(/^【[^】]*】/, function (m) { return m.slice(1, -1) + '：'; }).split(/[（；，。]/)[0];
-      if (t.length > 30) t = t.slice(0, 30) + '…';
-      if (seenW[t]) return; seenW[t] = 1; watch.push([s.id, t]);
-    }); });
-    if (watch.length) h += '<div class="watch"><b>要留意</b>' + watch.slice(0, 6).map(function (w) { return '<a href="#s-' + w[0] + '">' + esc(w[1]) + '</a>'; }).join('') + (watch.length > 6 ? '<span>另有 ' + (watch.length - 6) + ' 項，見下面紅色標示</span>' : '') + '</div>';
-    h += '</div>';
-    h += luoshu(res);
+    (res.prep.warns || []).forEach(function (w) { h += '<p class="fmtwarn">' + esc(w) + '</p>'; });
+
     h += '<div class="beads">' + res.pairs.map(function (p) {
       var st = S[p.star];
       var m = p.follow ? '跟' + nm(p.follow) : (p.score != null ? st.grade + ' ' + p.score : st.grade);
       var notes = p.notes.filter(function (n) { return n.indexOf('不成星') < 0 && n.indexOf('不在八星') < 0; });
       return '<div class="bead ' + st.pol + (p.follow ? ' fol' : '') + '" title="' + esc(notes.join('；')) + '"><span class="n">' + esc(p.display) + '</span><span class="s">' + nm(p.star) + '</span><span class="m">' + esc(m) + (notes.length ? '<br>' + esc(notes.join('；')) : '') + '</span></div>';
-    }).join('') + '</div><p class="beadnote">分數按黃表：最強 100、次強 75、次弱 50、最弱 25。' + esc(R.SPLIT[k]) + '</p></div>';
+    }).join('') + '</div><p class="beadnote">分數按黃表：最強 100、次強 75、次弱 50、最弱 25。' + esc(R.SPLIT[k]) + '</p>';
 
-    var GROUP = { laws: 0, zero: 0, profile: 0, jixiong: 0, combo: 0, lists: 0, plate: 0, account: 0, story: 1, order: 1, birth: 1, idnote: 1, tail: 1, people: 1, industry: 1, address: 1, other: 1, sales: 2, jueming: 2, y2026: 2, resolve: 2, plateex: 2 };
+    h += '<ul class="verdict">' + sum.map(function (s) {
+      var cls = /凶）|尾 0|缺少|凶的提示/.test(s) ? 'x' : (/吉）|命格/.test(s) ? 'j' : '');
+      return '<li class="' + cls + '">' + esc(s) + '</li>';
+    }).join('') + '</ul>';
+    var watch = [], seenW = {};
+    secs.forEach(function (s) { if (s.id === 'story') return; s.items.forEach(function (x) {
+      if (x.lv !== 'bad') return;
+      var br = x.t.match(/^【([^】]*)】/), pq = x.t.match(/批斷問題：([^。]*)/);
+      var t = br && pq ? br[1] + '：' + pq[1].split('、')[0] : x.t.replace(/^【[^】]*】/, function (m) { return m.slice(1, -1) + '：'; }).split(/[（；，。]/)[0];
+      if (t.length > 30) t = t.slice(0, 30) + '…';
+      if (seenW[t]) return; seenW[t] = 1; watch.push([s.id, t]);
+    }); });
+    if (watch.length) h += '<div class="watch"><b>要留意</b>' + watch.slice(0, 6).map(function (w) { return '<a href="#s-' + w[0] + '">' + esc(w[1]) + '</a>'; }).join('') + (watch.length > 6 ? '<span>另有 ' + (watch.length - 6) + ' 項，見下面紅色標示</span>' : '') + '</div>';
+    h += '<div class="printbar"><button type="button" data-print="all">列印全部</button><button type="button" data-print="brief">精簡列印</button><span>精簡列印只印命盤、要留意及警示部分' + (k === 'id' ? '及流年' : '') + '</span></div>';
+    h += '</div>' + luoshu(res) + '</div>';
+
     var GNAME = ['警示', '運勢', '實用'];
     var groups = [[], [], []];
     if (k === 'id') groups[1].push(['flow', '流年', 0]);
     secs.forEach(function (s) {
       var bad = s.items.filter(function (x) { return x.lv === 'bad'; }).length;
-      groups[GROUP[s.id] != null ? GROUP[s.id] : 1].push(['s-' + s.id, s.title.replace(/（.*$/, ''), bad]);
+      groups[g(s.id)].push(['s-' + s.id, s.title.replace(/（.*$/, ''), bad]);
     });
     groups[1].push(['starsec', '出現的星', 0]);
-    h += '<nav class="jump" aria-label="跳到">' + groups.map(function (g, gi) {
-      if (!g.length) return '';
-      return '<span class="jg">' + GNAME[gi] + '</span>' + g.map(function (n) { return '<a href="#' + n[0] + '">' + esc(n[1]) + (n[2] ? '<i>' + n[2] + '</i>' : '') + '</a>'; }).join('');
+    h += '<nav class="jump" aria-label="跳到">' + groups.map(function (gr, gi) {
+      if (!gr.length) return '';
+      return '<span class="jg">' + GNAME[gi] + '</span>' + gr.map(function (n) { return '<a href="#' + n[0] + '">' + esc(n[1]) + (n[2] ? '<i>' + n[2] + '</i>' : '') + '</a>'; }).join('');
     }).join('') + '</nav>';
 
     if (k === 'id') h += renderCycles(res);
     secs.forEach(function (s) {
-      h += secHtml('s-' + s.id, s.title, (s.src ? src(s.src) + ' ' : '') + esc(s.intro), '<div class="rows">' + s.items.map(rowHtml).join('') + '</div>', s.items.length);
+      h += secHtml('s-' + s.id, s.title, (s.src ? src(s.src) + ' ' : '') + esc(s.intro), '<div class="rows">' + s.items.map(rowHtml).join('') + '</div>', s.items.length, g(s.id));
     });
     var seen = [];
     res.pairs.forEach(function (p) { if (seen.indexOf(p.star) < 0) seen.push(p.star); });
-    h += secHtml('starsec', '出現的星', src('jc') + ' 教材「八大命格解讀」原文', '<div class="stars">' + seen.map(function (s) { return starBlock(s, false); }).join('') + '</div>');
+    h += secHtml('starsec', '出現的星', src('jc') + ' 教材「八大命格解讀」原文', '<div class="stars">' + seen.map(function (s) { return starBlock(s, false); }).join('') + '</div>', null, 1);
     h += '<p class="legendline">出處：' + ['jc', 'bj', 'zl', 'xy', 'xt'].map(src).join('') + '教材＝課堂投影片；筆記＝老師筆記；資料＝學員提供；學員確認＝你確認的計法；系統＝程式計算。</p>';
     return h;
   }
@@ -235,6 +242,12 @@
   $('kinds').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setKind(b.dataset.kind); });
   $('profiles').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setProfile(b.dataset.profile); });
   $('ask').addEventListener('submit', function (e) { e.preventDefault(); run(); });
+  $('out').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-print]'); if (!b) return;
+    document.body.classList.toggle('brief', b.dataset.print === 'brief');
+    window.print();
+  });
+  window.addEventListener('afterprint', function () { document.body.classList.remove('brief'); });
   var tt = $('toTop');
   window.addEventListener('scroll', function () { tt.classList.toggle('show', window.scrollY > 700); }, { passive: true });
   tt.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });

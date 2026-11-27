@@ -76,6 +76,7 @@
     return {
       code: code, solar: { y: y, m: m, d: d }, lunar: L, base: base, yearNum: yn,
       explain: y + '年' + m + '月' + d + '日（新曆）→ 萬年曆農曆' + (L.leap ? '閏' : '') + L.month + '月' + L.day + '日；' +
+        (L.year !== y ? '（農曆仍屬 ' + L.year + ' 年；年份照老師做法用新曆 ' + y + ' 年）' : '') +
         y + '－' + base + '＝' + yn + '，接農曆月「' + L.month + '」（個位數不加 0）同日「' + (L.day < 10 ? '0' : '') + L.day + '」（個位數加 0）→ ' + code
     };
   }
@@ -182,13 +183,19 @@
       var st = [];
       if (r.letterSteps.length) st.push('字母轉雙位數：' + r.letterSteps.join('、') + ' → ' + r.converted);
       if (r.removed5) st.push('刪去中間的 5（共 ' + r.removed5 + ' 個，頭尾的 5 保留）→ ' + r.digits);
-      return { kind: kind, digits: r.digits, steps: st, idInfo: r };
+      var w = /^[A-Z]/.test(text.toUpperCase().replace(/[\s()（）\-]/g, '')) ? [] : ['香港身份證通常以英文字母開頭，請檢查有沒有漏打字母。'];
+      return { kind: kind, digits: r.digits, steps: st, idInfo: r, warns: w };
     }
     if (kind === 'phone' && /[A-Za-z]/.test(text)) throw new Error('手機號碼只可以輸入數字。');
     var c = convertLetters(text, kind);
-    var steps = [];
+    var steps = [], warns = [], digits = c.digits;
     if (c.steps.length) steps.push('字母轉數字（單位數）：' + c.steps.join('、') + ' → ' + c.digits);
-    return { kind: kind, digits: c.digits, steps: steps };
+    if (kind === 'phone') {
+      var m = digits.match(/^(?:00)?852(\d{8})$/);
+      if (m) { steps.push('已去掉區號 852 → ' + m[1]); digits = m[1]; }
+      if (digits.length !== 8) warns.push('香港手機號碼一般是 8 位，現時有 ' + digits.length + ' 位，請檢查有沒有輸入錯。');
+    }
+    return { kind: kind, digits: digits, steps: steps, warns: warns };
   }
 
   function analyse(kind, raw) {
