@@ -292,14 +292,36 @@
     window.print();
   });
   window.addEventListener('afterprint', function () { document.body.classList.remove('brief'); });
-  var tt = $('toTop'), spyT = null;
-  function spy() {
+  var tt = $('toTop'), spyT = null, lock = null;
+  function navBottom() { var nav = document.querySelector('.jump'); return nav ? nav.getBoundingClientRect().bottom : 0; }
+  function mark(cur) {
     var nav = document.querySelector('.jump'); if (!nav) return;
-    var links = nav.querySelectorAll('a'), lim = nav.getBoundingClientRect().bottom + 12, cur = null;
-    [].forEach.call(links, function (a) { var t = document.getElementById(a.getAttribute('href').slice(1)); if (t && t.getBoundingClientRect().top <= lim) cur = a; });
-    [].forEach.call(links, function (a) { a.classList.toggle('on', a === cur); });
+    [].forEach.call(nav.querySelectorAll('a'), function (a) { a.classList.toggle('on', a === cur); });
     if (cur && nav.scrollWidth > nav.clientWidth) { var l = cur.offsetLeft - 40; if (Math.abs(nav.scrollLeft - l) > 4) nav.scrollTo({ left: l, behavior: 'smooth' }); }
   }
+  /* 而家喺邊一部分：標題頂部已經去到導覽列下面就算 */
+  function spy() {
+    var nav = document.querySelector('.jump'); if (!nav || lock) return;
+    var lim = navBottom() + 24, cur = null;
+    var links = nav.querySelectorAll('a');
+    [].forEach.call(links, function (a) { var t = document.getElementById(a.getAttribute('href').slice(1)); if (t && t.getBoundingClientRect().top <= lim) cur = a; });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4 && links.length) cur = links[links.length - 1];
+    mark(cur);
+  }
+  /* 撳掣：準確碌到標題啱啱喺導覽列下面，並即刻亮返撳嗰粒；用家自己再碌先恢復自動判斷 */
+  $('out').addEventListener('click', function (e) {
+    var a = e.target.closest('.jump a'); if (!a) return;
+    var t = document.getElementById(a.getAttribute('href').slice(1)); if (!t) return;
+    e.preventDefault();
+    lock = a; mark(a);
+    var nav = document.querySelector('.jump'), bar = document.querySelector('.bar');
+    var navH = nav.getBoundingClientRect().height, barH = bar.getBoundingClientRect().height;
+    var y = window.scrollY + t.getBoundingClientRect().top - barH - navH - 8;
+    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    history.replaceState(null, '', '#' + t.id);
+  });
+  function unlock() { if (lock) { lock = null; } }
+  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { window.addEventListener(ev, function (e) { if (ev === 'mousedown' && e.target.closest && e.target.closest('.jump')) return; unlock(); }, { passive: true }); });
   window.addEventListener('scroll', function () {
     tt.classList.toggle('show', window.scrollY > 700);
     clearTimeout(spyT); spyT = setTimeout(spy, 80);
