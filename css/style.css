@@ -48,7 +48,7 @@ button,input{font:inherit;color:inherit}
 .field{display:flex;gap:8px}
 .field input{flex:1;min-width:0;border:1.5px solid var(--hair);background:#fff;border-radius:12px;padding:12px 14px;font-family:var(--serif);font-size:1.45rem;letter-spacing:.14em;font-weight:600;min-height:56px;-webkit-appearance:none;appearance:none}
 .field input[type=date]{font-family:var(--sans);font-size:1.05rem;letter-spacing:0}
-.field input::placeholder{color:#B7C0BA}
+.field input::placeholder{color:#9AA59F;font-family:var(--sans);font-size:1rem;letter-spacing:0;font-weight:400}
 .go{flex:none;border:0;border-radius:12px;background:var(--cinnabar);color:#fff;font-weight:700;padding:0 22px;font-size:1.05rem;cursor:pointer;min-height:56px;letter-spacing:.2em}
 .hint{color:var(--ink2);font-size:.82rem;margin:6px 0 0}
 .extra{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:.88rem;color:var(--ink2)}
@@ -64,7 +64,8 @@ button,input{font:inherit;color:inherit}
 .chart{margin-top:22px;background:var(--sheet);border:1px solid var(--hair);border-radius:18px;padding:20px;display:grid;grid-template-columns:1fr 210px;gap:20px;align-items:start}
 .chart .kind{display:inline-block;background:var(--cinnabar);color:#fff;font-family:var(--serif);font-weight:900;font-size:.85rem;padding:2px 10px;border-radius:4px;letter-spacing:.15em}
 .bignum{font-family:var(--serif);font-weight:900;font-size:clamp(2rem,7vw,3.1rem);letter-spacing:.12em;line-height:1.25;margin:10px 0 4px;word-break:break-all}
-.steps{margin:0;padding:0;list-style:none;color:var(--ink2);font-size:.84rem}
+.steps{margin:0;padding:0;list-style:none;color:var(--ink2);font-size:.88rem}
+.beadhead{margin:14px 0 -6px;font-size:.84rem;color:var(--ink2)}
 .verdict{margin:14px 0 0;padding:0;list-style:none}
 .verdict li{padding:3px 0 3px 18px;position:relative;font-size:.95rem}
 .verdict li::before{content:"";position:absolute;left:2px;top:.75em;width:8px;height:8px;border-radius:50%;background:var(--ink2)}
@@ -90,13 +91,13 @@ button,input{font:inherit;color:inherit}
 .bead.fol .n{outline:1.5px dashed currentColor;outline-offset:-3px}
 .bead .s{font-weight:700;font-size:.9rem;margin-top:4px}
 .bead.吉 .s{color:var(--jade)}.bead.凶 .s{color:var(--cinnabar)}.bead.平 .s{color:var(--slate)}
-.bead .m{font-size:.7rem;color:var(--ink2);line-height:1.35;text-align:center;max-width:7em}
-.beadnote{margin:6px 0 0;font-size:.78rem;color:var(--ink2)}
+.bead .m{font-size:.8rem;color:var(--ink2);line-height:1.35;text-align:center;max-width:7em}
+.beadnote{margin:6px 0 0;font-size:.84rem;color:var(--ink2)}
 .fmtwarn{margin:8px 0 0;background:var(--gold-w);border-radius:8px;padding:6px 10px;font-size:.88rem}
 .printonly{display:none}
 .printbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px;padding-top:12px;border-top:1px solid var(--hair)}
 .printbar button{border:1.5px solid var(--hair);background:#fff;border-radius:999px;padding:5px 14px;cursor:pointer;font-size:.88rem;min-height:38px}
-.printbar span{font-size:.78rem;color:var(--ink2)}
+.printbar span{font-size:.84rem;color:var(--ink2)}
 .lslegend{list-style:none;margin:4px 0 0;padding:0;display:flex;justify-content:center;gap:10px;font-size:.85rem;color:var(--ink2)}
 .lslegend i{display:inline-block;width:16px;height:0;border-top:3px solid;vertical-align:middle;margin-right:4px}
 .lslegend i.j{border-color:#2E7458}.lslegend i.x{border-color:#B3362B}.lslegend i.f{border-top-style:dashed;border-color:#6B7780}
@@ -112,7 +113,7 @@ button,input{font:inherit;color:inherit}
 .sec{margin-top:26px}
 .sec h2{font-family:var(--serif);font-weight:900;font-size:1.25rem;letter-spacing:.06em;margin:0 0 2px;display:flex;align-items:baseline;gap:10px}
 .sec h2 em{font-style:normal;font-family:var(--sans);font-weight:400;font-size:.8rem;color:var(--ink2)}
-.sec .lead{color:var(--ink2);font-size:.84rem;margin:0 0 8px}
+.sec .lead{color:var(--ink2);font-size:.88rem;margin:0 0 8px}
 .rows{background:var(--sheet);border:1px solid var(--hair);border-radius:14px;overflow:hidden}
 .row{padding:11px 14px 11px 18px;border-top:1px solid var(--hair);position:relative;font-size:.95rem}
 .row:first-child{border-top:0}
@@ -120,16 +121,16 @@ button,input{font:inherit;color:inherit}
 .row.bad::before{background:var(--cinnabar)}.row.warn::before{background:var(--gold)}.row.ok::before{background:var(--jade)}
 .row.bad{background:linear-gradient(90deg,var(--cinnabar-w),transparent 40%)}
 .row .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px}
-.src{display:inline-block;font-size:.68rem;line-height:1.6;border-radius:3px;padding:0 6px;border:1px solid currentColor}
+.src{display:inline-block;font-size:.8rem;line-height:1.6;border-radius:3px;padding:0 6px;border:1px solid currentColor}
 .src.jc{color:var(--jade)}.src.bj{color:var(--gold)}.src.zl{color:#7A4E8A}.src.xy{color:#2F5E8E}.src.xt{color:var(--slate)}
-.hit{background:#FFE98A;border-radius:3px;padding:0 6px;font-size:.78rem;font-weight:700}
+.hit{background:#FFE98A;border-radius:3px;padding:0 6px;font-size:.84rem;font-weight:700}
 
 /* 流年 */
 .timeline{background:var(--sheet);border:1px solid var(--hair);border-radius:14px;padding:4px 0}
 .seg-y{display:grid;grid-template-columns:86px 1fr;gap:12px;padding:12px 14px;border-top:1px solid var(--hair)}
 .seg-y:first-child{border-top:0}
 .seg-y .age{font-family:var(--serif);font-weight:900;font-size:1.05rem;line-height:1.3}
-.seg-y .age small{display:block;font-family:var(--sans);font-weight:400;font-size:.72rem;color:var(--ink2)}
+.seg-y .age small{display:block;font-family:var(--sans);font-weight:400;font-size:.82rem;color:var(--ink2)}
 .seg-y .who{font-weight:700}
 .seg-y.吉 .who{color:var(--jade)}.seg-y.凶 .who{color:var(--cinnabar)}.seg-y.平 .who{color:var(--slate)}
 .seg-y.now{background:var(--gold-w);box-shadow:inset 4px 0 0 var(--gold)}
@@ -155,7 +156,7 @@ button,input{font:inherit;color:inherit}
 .doc h2{font-family:var(--serif);font-weight:900;font-size:1.25rem;margin:26px 0 8px}
 .doc .rows{margin-bottom:6px}
 .pending{background:var(--gold-w)}
-.legendline{font-size:.8rem;color:var(--ink2);margin:16px 0 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.legendline{font-size:.84rem;color:var(--ink2);margin:16px 0 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 
 .foot{color:var(--ink2);font-size:.78rem;text-align:center;margin-top:40px}
 .totop{position:fixed;right:14px;bottom:16px;width:44px;height:44px;border-radius:50%;border:0;background:var(--ink);color:#fff;font-family:var(--serif);font-weight:900;opacity:0;pointer-events:none;transition:opacity .2s;box-shadow:0 2px 10px rgba(28,36,33,.25)}

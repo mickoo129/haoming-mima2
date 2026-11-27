@@ -10,7 +10,7 @@
   function nm(k) { return S[k].name; }
   function src(k) { return k ? '<span class="src ' + k + '">' + D.SRC[k] + '</span>' : ''; }
   function todayIso() { var t = new Date(); return t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate(); }
-  var PH = { phone: '98764321', id: 'A123456(7)', plate: 'AB1234', address: '12B', account: '012345678', other: 'VIP123' };
+  var PH = { phone: '輸入手機號碼，例如 98764321', id: '輸入身份證號碼，例如 A123456(7)', plate: '輸入車牌，例如 AB1234', address: '輸入門牌，例如 12B', account: '輸入帳號或密碼，例如 012345678', other: '輸入任何數字，例如 VIP123' };
 
   /* ---------- 輸入 ---------- */
   function setKind(k) {
@@ -90,6 +90,7 @@
     if (steps.length) h += '<ul class="steps">' + steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>';
     (res.prep.warns || []).forEach(function (w) { h += '<p class="fmtwarn">' + esc(w) + '</p>'; });
 
+    h += '<p class="beadhead">每組顯示：數字、星名、吉凶等級及黃表分數；「跟」＝伏位跟上一組。</p>';
     h += '<div class="beads">' + res.pairs.map(function (p) {
       var st = S[p.star];
       var m = p.follow ? '跟' + nm(p.follow) : (p.score != null ? st.grade + ' ' + p.score : st.grade);
@@ -105,7 +106,13 @@
     secs.forEach(function (s) { if (s.id === 'story') return; s.items.forEach(function (x) {
       if (x.lv !== 'bad') return;
       var br = x.t.match(/^【([^】]*)】/), pq = x.t.match(/批斷問題：([^。]*)/);
-      var t = br && pq ? br[1] + '：' + pq[1].split('、')[0] : x.t.replace(/^【[^】]*】/, function (m) { return m.slice(1, -1) + '：'; }).split(/[（；，。]/)[0];
+      var t;
+      if (br && pq) t = br[1] + '：' + pq[1].split('、')[0];
+      else {
+        t = x.t.replace(/^【[^】]*】/, function (m) { return m.slice(1, -1) + '：'; }).split(/[；，。]/)[0];
+        var bi = t.indexOf('（');
+        if (bi >= 8) t = t.slice(0, bi);
+      }
       if (t.length > 30) t = t.slice(0, 30) + '…';
       if (seenW[t]) return; seenW[t] = 1; watch.push([s.id, t]);
     }); });
@@ -126,13 +133,14 @@
       return '<span class="jg">' + GNAME[gi] + '</span>' + gr.map(function (n) { return '<a href="#' + n[0] + '">' + esc(n[1]) + (n[2] ? '<i>' + n[2] + '</i>' : '') + '</a>'; }).join('');
     }).join('') + '</nav>';
 
-    if (k === 'id') h += renderCycles(res);
-    secs.forEach(function (s) {
-      h += secHtml('s-' + s.id, s.title, (s.src ? src(s.src) + ' ' : '') + esc(s.intro), '<div class="rows">' + s.items.map(rowHtml).join('') + '</div>', s.items.length, g(s.id));
-    });
+    function secOut(s) { return secHtml('s-' + s.id, s.title, (s.src ? src(s.src) + ' ' : '') + esc(s.intro), '<div class="rows">' + s.items.map(rowHtml).join('') + '</div>', s.items.length, g(s.id)); }
     var seen = [];
     res.pairs.forEach(function (p) { if (seen.indexOf(p.star) < 0) seen.push(p.star); });
+    secs.filter(function (s) { return g(s.id) === 0; }).forEach(function (s) { h += secOut(s); });
+    if (k === 'id') h += renderCycles(res);
+    secs.filter(function (s) { return g(s.id) === 1; }).forEach(function (s) { h += secOut(s); });
     h += secHtml('starsec', '出現的星', src('jc') + ' 教材「八大命格解讀」原文', '<div class="stars">' + seen.map(function (s) { return starBlock(s, false); }).join('') + '</div>', null, 1);
+    secs.filter(function (s) { return g(s.id) === 2; }).forEach(function (s) { h += secOut(s); });
     h += '<p class="legendline">出處：' + ['jc', 'bj', 'zl', 'xy', 'xt'].map(src).join('') + '教材＝課堂投影片；筆記＝老師筆記；資料＝學員提供；學員確認＝你確認的計法；系統＝程式計算。</p>';
     return h;
   }
