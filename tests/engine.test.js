@@ -123,5 +123,10 @@ eq('閏月步驟註明', E.analyse('birth', '2023-03-22').prep.steps[0].indexOf(
   eq('速記表冇簡體字', /[详记气医财运学习钱说爱脑压闷绝杀祸]/.test(JSON.stringify(D.QUICK)), false);
 }
 
+// 成交技巧有中心磁場系統說明
+eq('中心磁場說明', Rr.build(E.analyse('phone', '98764321'), {}).find(s => s.id === 'sales').items.some(i => i.src === 'xt' && i.t.indexOf('中心磁場的找法待老師確認') > 0), true);
+// 車牌步驟字眼
+eq('車牌字母步驟', E.analyse('plate', 'HK 2026').prep.steps[0].indexOf('字母轉數字（A＝1 至 Z＝26）') === 0, true);
+
 console.log(fail ? `\n${fail} 項唔啱` : '\n全部通過');
 process.exit(fail ? 1 : 0);

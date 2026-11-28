@@ -275,7 +275,10 @@
     }
     var deal = [k, top].filter(function (x, i, a) { return x && a.indexOf(x) === i; });
     deal.forEach(function (s) { if (D.DEAL[s]) it.push(item('八大命格如何成交 · ' + nm(s) + '：' + D.DEAL[s], 'jc', 'info')); });
-    if (deal.some(function (s) { return D.SALES_CLASS[s]; })) it.push(item('成交技巧（課堂筆記）：' + D.SALES_CLASS_INTRO, 'bj', 'info'));
+    if (deal.some(function (s) { return D.SALES_CLASS[s]; })) {
+      it.push(item('成交技巧（課堂筆記）：' + D.SALES_CLASS_INTRO, 'bj', 'info'));
+      it.push(item('系統說明：課堂筆記未有寫明「中心磁場」的找法，下面暫時按上面筆記的看法，列出最後兩位及分數最高的星的成交技巧；中心磁場的找法待老師確認。', 'xt', 'info'));
+    }
     deal.forEach(function (s) { if (D.SALES_CLASS[s]) it.push(item('成交技巧 · ' + nm(s) + '：' + D.SALES_CLASS[s].join('\n'), 'bj', 'info')); });
     it.push(item('課堂總結：較易成交為六煞、天醫、絕命；相對難搞為延年。', 'jc', 'info'));
     return sec('sales', '銷售攻略', it);

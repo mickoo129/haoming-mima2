@@ -157,6 +157,7 @@
       var cls = /凶）|尾 0|缺少|凶的提示/.test(s) ? 'x' : (/吉）|命格/.test(s) ? 'j' : '');
       return '<li class="' + cls + '">' + esc(s) + '</li>';
     }).join('') + '</ul>';
+    var SHORT = { laws: '手機定律', zero: '後五位 0', profile: '身份', jixiong: '吉後接凶', combo: '組合', lists: '號碼清單', plate: '車牌', account: '銀行', story: '由頭到尾', order: '分析次序', birth: '命格', idnote: '流年看法', tail: '尾號性格', people: '人物與合作', industry: '行業', address: '門牌', other: '其他數字', sales: '銷售', jueming: '絕命深度', y2026: '2026 年', resolve: '化解', plateex: '車牌例子' };
     var watch = [], seenW = {};
     secs.forEach(function (s) { if (s.id === 'story') return; s.items.forEach(function (x) {
       if (x.lv !== 'bad') return;
@@ -169,17 +170,31 @@
         var bi = t.indexOf('（');
         if (bi >= 8) t = t.slice(0, bi);
       }
-      if (t.length > 30) t = t.slice(0, 30) + '…';
+      /* 有命中數字的，只取前段標題再註明命中，免得截出的半句與命中原因不符 */
+      if (x.hit && t.indexOf('命中') < 0) {
+        var ps = t.split('：');
+        if (ps.length >= 3) t = ps.slice(0, 2).join('：') + '（命中 ' + x.hit + '）';
+      }
+      if (t.length > 40) t = t.slice(0, 40) + '…';
       t = pre + t;
-      if (seenW[t]) return; seenW[t] = 1; watch.push([s.id, t]);
+      if (seenW[t]) return; seenW[t] = 1;
+      /* 同一組星講同一樣嘢（例如女性身份及組合都講六煞＋絕命婦科病），只列一次並註明兩處 */
+      var stars = (t.match(/生氣|天醫|延年|伏位|六煞|禍害|五鬼|絕命/g) || []).sort().join('');
+      var rest = t.replace(/生氣|天醫|延年|伏位|六煞|禍害|五鬼|絕命|[^\u4e00-\u9fff]/g, '');
+      var dup = stars.length >= 4 && watch.filter(function (w) {
+        if (w[2] !== stars) return false;
+        for (var i = 0; i < rest.length - 1; i++) if (w[3].indexOf(rest.substr(i, 2)) >= 0) return true;
+        return false;
+      })[0];
+      if (dup) { if (dup[4].indexOf(s.id) < 0) dup[4].push(s.id); return; }
+      watch.push([s.id, t, stars, rest, [s.id]]);
     }); });
-    if (watch.length) h += '<div class="watch"><b>要留意</b>' + watch.slice(0, 6).map(function (w) { return '<a href="#s-' + w[0] + '">' + esc(w[1]) + '</a>'; }).join('') + (watch.length > 6 ? '<span>另有 ' + (watch.length - 6) + ' 項，見下面紅色標示</span>' : '') + '</div>';
+    if (watch.length) h += '<div class="watch"><b>要留意</b>' + watch.slice(0, 6).map(function (w) { return '<a href="#s-' + w[0] + '">' + esc(w[1]) + (w[4].length > 1 ? '（見' + w[4].map(function (id) { return SHORT[id] || id; }).join('、') + '）' : '') + '</a>'; }).join('') + (watch.length > 6 ? '<span>另有 ' + (watch.length - 6) + ' 項，見下面紅色標示</span>' : '') + '</div>';
     h += '<p class="colorkey"><span class="ck x"></span>紅：凶，要避免　<span class="ck w"></span>金：留意　<span class="ck j"></span>綠：吉　<span class="hit">命中</span> 這組號碼確實出現的數字</p>';
     h += '<div class="printbar"><button type="button" data-print="all">列印全部</button><button type="button" data-print="brief">精簡列印</button><span>精簡列印只印命盤、要留意、警示部分' + (k === 'id' ? '及流年' : '') + (k === 'birth' ? '及先天命格' : '') + '</span></div>';
     h += '</div>' + luoshu(res) + '</div>';
 
     var GNAME = ['警示', '運勢', '實用'];
-    var SHORT = { laws: '手機定律', zero: '後五位 0', profile: '身份', jixiong: '吉後接凶', combo: '組合', lists: '號碼清單', plate: '車牌', account: '銀行', story: '由頭到尾', order: '分析次序', birth: '命格', idnote: '流年看法', tail: '尾號性格', people: '人物與合作', industry: '行業', address: '門牌', other: '其他數字', sales: '銷售', jueming: '絕命深度', y2026: '2026 年', resolve: '化解', plateex: '車牌例子' };
     var groups = [[], [], []];
     if (k === 'id') groups[1].push(['flow', '流年', 0]);
     secs.forEach(function (s) {
@@ -305,7 +320,8 @@
       '「太多天醫」以 3 組或以上計；「凶星太多」以 2 組或以上計：教材未寫明數目，屬系統設定。',
       '「號碼中沒有『生氣＋天醫』」：現時缺其中一顆就顯示；如老師的意思是兩顆都沒有才算，需要更改。',
       '吉星後接凶星：延年＋絕命原列 192、876、261，延年＋六煞原列 194、872、268，拆出來都不是該組合，已刪去，只保留 348、347。',
-      '騙子號五鬼＋禍害原列 637（拆出為五鬼＋絕命）、女性滑胎例子 1082（拆出為五鬼＋生氣）：保留原文，但不用作比對。'
+      '騙子號五鬼＋禍害原列 637（拆出為五鬼＋絕命）、女性滑胎例子 1082（拆出為五鬼＋生氣）：保留原文，但不用作比對。',
+      '課堂筆記「成交技巧」說要找號碼的「中心磁場」，但未寫找法：暫時用最後兩位及分數最高的星。'
     ].map(function (t) { return '<div class="row warn pending">' + esc(t) + '</div>'; }).join('') + '</div>';
     h += '<p class="legendline">出處：' + ['jc', 'bj', 'zl', 'xy', 'xt'].map(src).join('') + '</p></div>';
     $('rules').innerHTML = h;

@@ -189,7 +189,7 @@
     if (kind === 'phone' && /[A-Za-z]/.test(text)) throw new Error('手機號碼只可以輸入數字。');
     var c = convertLetters(text, kind);
     var steps = [], warns = [], digits = c.digits;
-    if (c.steps.length) steps.push('字母轉數字（單位數）：' + c.steps.join('、') + ' → ' + c.digits);
+    if (c.steps.length) steps.push('字母轉數字（A＝1 至 Z＝26）：' + c.steps.join('、') + ' → ' + c.digits);
     if (kind === 'phone') {
       var m = digits.match(/^(?:00)?852(\d{8})$/);
       if (m) { steps.push('已去掉區號 852 → ' + m[1]); digits = m[1]; }
