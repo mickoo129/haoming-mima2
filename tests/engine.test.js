@@ -108,5 +108,12 @@ eq('門牌冇凶提示唔顯示 0 項', (r => Rr.summary(r, Rr.build(r, {})))(E.
 // 閏月註明
 eq('閏月步驟註明', E.analyse('birth', '2023-03-22').prep.steps[0].indexOf('閏月照寫月份數字') > 0, true);
 
+// 成交技巧課堂筆記：按最後兩位顯示
+{
+  const sal = Rr.build(E.analyse('phone', '98764321'), {}).find(s => s.id === 'sales');
+  eq('成交技巧絕命', sal.items.some(i => i.t.indexOf('成交技巧 · 絕命：性格極端') === 0), true);
+  eq('成交技巧有出處', sal.items.filter(i => i.t.indexOf('成交技巧') === 0).every(i => i.src === 'bj'), true);
+}
+
 console.log(fail ? `\n${fail} 項唔啱` : '\n全部通過');
 process.exit(fail ? 1 : 0);

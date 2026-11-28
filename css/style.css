@@ -1,5 +1,6 @@
 /* 好命密碼 · 宣紙、朱砂、玉 */
 button,a{-webkit-tap-highlight-color:transparent}
+.row .pt{display:block;margin-top:6px;padding-left:12px;position:relative}.row .pt::before{content:"";position:absolute;left:2px;top:.7em;width:4px;height:4px;border-radius:50%;background:var(--slate)}
 :root{
   --paper:#ECF0EB;      /* 宣紙灰綠 */
   --sheet:#FBFCFA;      /* 紙面 */

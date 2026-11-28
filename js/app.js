@@ -123,7 +123,9 @@
     return wrapBold(t, i + 1, j);
   }
   function rowHtml(x) {
-    return '<div class="row ' + x.lv + '">' + emph(x.t) + ' <span class="meta">' + src(x.src) + (x.hit ? '<span class="hit">命中 ' + esc(x.hit) + '</span>' : '') + '</span></div>';
+    /* 原文有分點的（以換行分隔），每點另起一行 */
+    var body = x.t.split('\n').map(function (t, i) { return i ? '<span class="pt">' + emph(t) + '</span>' : emph(t); }).join('');
+    return '<div class="row ' + x.lv + '">' + body + ' <span class="meta">' + src(x.src) + (x.hit ? '<span class="hit">命中 ' + esc(x.hit) + '</span>' : '') + '</span></div>';
   }
   function secHtml(id, title, lead, inner, n, grp) {
     return '<section class="sec" data-g="' + (grp == null ? 0 : grp) + '" id="' + id + '"><h2>' + esc(title) + (n != null ? '<em>' + n + ' 項</em>' : '') + '</h2>' + (lead ? '<p class="lead">' + lead + '</p>' : '') + inner + '</section>';
@@ -234,6 +236,7 @@
       var rows = [['流年', D.LIUNIAN[k]], ['工作', D.CAREER[k]], ['行業', D.INDUSTRY[k]], ['財運', D.WEALTH[k]], ['婚姻', D.LOVE[k]], ['健康', D.HEALTH[k]], ['成交', D.DEAL[k]], ['車牌', D.PLATE[k]], ['銀行', D.BANK[k]], ['化解', D.RESOLVE[k] ? '用' + D.RESOLVE[k] : ''], ['交友', D.FRIEND[k]], ['談判', D.NEGOTIATE[k]], ['銷售', D.SALES[k]]];
       h += '<div class="more"><dl>' + rows.filter(function (r) { return r[1]; }).map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + esc(r[1]) + '</dd>'; }).join('') + '</dl>';
       if (D.PEOPLE[k]) h += '<p class="sub" style="margin-top:8px">' + src('bj') + ' 代表人物：' + esc(D.PEOPLE[k].who) + '。' + esc(D.PEOPLE[k].why) + '</p>';
+      if (D.SALES_CLASS[k]) h += '<p class="sub">' + src('bj') + ' 成交技巧（課堂筆記）：' + esc(D.SALES_CLASS[k].join(' ')) + '</p>';
       if (D.COOP[k]) h += '<p class="sub">' + src('jc') + ' 合作與風險：' + esc(D.COOP[k].pts.join(' ')) + ' 建議：' + esc(D.COOP[k].adv) + '</p>';
       h += '</div>';
     }
