@@ -161,6 +161,14 @@ button,input{font:inherit;color:inherit}
 .star dt{font-weight:700;color:var(--ink2)}
 .star dd{margin:0}
 .star ul{margin:10px 0 0;padding-left:18px;font-size:.9rem}
+.topics{display:grid;grid-template-columns:1fr;gap:10px}
+.topic{background:var(--sheet);border:1px solid var(--hair);border-radius:10px;padding:10px 14px}
+.topic h3{margin:0 0 6px;font-size:1.02rem}
+.topic ul{margin:0;padding:0;list-style:none}
+.topic li{padding:4px 0;line-height:1.6;border-top:1px dotted var(--hair)}.topic li:first-child{border-top:0}
+.topic li .sn{display:inline-block;min-width:3em;margin-right:8px;text-decoration:none}
+.topic .hot{color:var(--cinnabar);font-weight:700}
+@media (min-width:760px){.topics{grid-template-columns:1fr 1fr}}
 .star .quick{margin-top:10px;border-top:1px dashed var(--hair);padding-top:8px}.star .quick dl{grid-template-columns:6.2em 1fr}.star .quick dt{white-space:nowrap}.star .quick .hot{color:var(--cinnabar);font-weight:700}
 .star .more{margin-top:10px;border-top:1px dashed var(--hair);padding-top:8px}
 

@@ -202,7 +202,7 @@
       groups[g(s.id)].push(['s-' + s.id, SHORT[s.id] || s.title.replace(/（.*$/, ''), bad]);
     });
     groups[1].push(['starsec', '出現的星', 0]);
-    h += '<nav class="jump" aria-label="跳到">' + groups.map(function (gr, gi) {
+    h += '<nav class="jump" aria-label="跳到"><a class="tp" href="#s-topics">按主題看</a>' + groups.map(function (gr, gi) {
       if (!gr.length) return '';
       return '<span class="jg">' + GNAME[gi] + '</span>' + gr.map(function (n) { return '<a href="#' + n[0] + '">' + esc(n[1]) + (n[2] ? '<i>' + n[2] + '</i>' : '') + '</a>'; }).join('');
     }).join('') + '</nav>';
@@ -210,6 +210,7 @@
     function secOut(s) { return secHtml('s-' + s.id, s.title, (s.src ? src(s.src) + ' ' : '') + esc(s.intro), '<div class="rows">' + s.items.map(rowHtml).join('') + '</div>', s.items.length, g(s.id)); }
     var seen = [];
     res.pairs.forEach(function (p) { if (seen.indexOf(p.star) < 0) seen.push(p.star); });
+    h += topicsHtml(seen);
     secs.filter(function (s) { return g(s.id) === 0; }).forEach(function (s) { h += secOut(s); });
     if (k === 'id') h += renderCycles(res);
     secs.filter(function (s) { return g(s.id) === 1; }).forEach(function (s) { h += secOut(s); });
@@ -240,19 +241,38 @@
     return secHtml('flow', '身份證流年', '0–13 歲第一段，之後每 5 年一段至 98 歲。流年運勢五點筆記的原圖未在資料夾，文字取自舊工具，待核對。', h);
   }
 
+  /* 速記表一格：「+」＝與上一項同一句，「!」＝原表紅字 */
+  function quickText(c) {
+    return c.map(function (x, j) {
+      var glue = j ? '、' : '';
+      if (x.charAt(0) === '+') { glue = ''; x = x.slice(1); }
+      return glue + (x.charAt(0) === '!' ? '<b class="hot">' + esc(x.slice(1)) + '</b>' : esc(x));
+    }).join('');
+  }
+
+  /* 按主題看：把出現的星在同一主題的速記表關鍵詞放在一起，每行連到該星的完整解讀 */
+  var TOPICS = [['事業', [2]], ['財運', [3]], ['婚姻', [4]], ['健康', [5]], ['學習', [6]], ['性格', [0, 1]]];
+  function topicsHtml(seen) {
+    var stars = seen.filter(function (k) { return D.QUICK[k]; });
+    if (!stars.length) return '';
+    var inner = '<div class="topics">' + TOPICS.map(function (tp) {
+      return '<div class="topic"><h3>' + tp[0] + '</h3><ul>' + stars.map(function (k) {
+        var cls = S[k].pol === '吉' ? 'j' : S[k].pol === '凶' ? 'x' : 'f';
+        var txt = tp[1].map(function (i) { return (tp[1].length > 1 ? (i ? '不好：' : '好：') : '') + quickText(D.QUICK[k][i]); }).join('；');
+        return '<li><a class="sn ' + cls + '" href="#st-' + k + '">' + nm(k) + '</a>' + txt + '</li>';
+      }).join('') + '</ul></div>';
+    }).join('') + '</div>';
+    return secHtml('s-topics', '按主題看', src('bj') + ' 筆記「八星詳情速記表」關鍵詞，只列這組號碼出現的星；撳星名看該星完整解讀。', inner, null, 0);
+  }
+
   function starBlock(k, full) {
     var st = S[k], d = D.STAR[k];
-    var h = '<article class="star ' + st.pol + '"><h3>' + nm(k) + '<span class="g">' + esc(st.grade) + '</span></h3>';
+    var h = '<article class="star ' + st.pol + '"' + (full ? '' : ' id="st-' + k + '"') + '><h3>' + nm(k) + '<span class="g">' + esc(st.grade) + '</span></h3>';
     h += '<p class="sub">' + st.wx + '｜' + esc(d.trait) + '｜核心象意：' + esc(d.core) + '<br>' + st.levels.map(function (lv, i) { return lv.join(' ') + '（' + E.LEVEL_SCORE[i] + '）'; }).join('　') + '</p>';
     if (d.intro) h += '<p>' + esc(d.intro) + '</p>';
     h += '<dl>' + [['優點', d.pros], ['缺點', d.cons], ['事業', d.job], ['錢財', d.wealth], ['感情', d.love], ['健康', d.health]].map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>';
     if (D.QUICK[k]) h += '<div class="quick"><p class="sub">' + src('bj') + ' 八星詳情速記表</p><dl>' + D.QUICK[k].map(function (c, i) {
-      var t = c.map(function (x, j) {
-        var glue = j ? '、' : '';
-        if (x.charAt(0) === '+') { glue = ''; x = x.slice(1); }
-        return glue + (x.charAt(0) === '!' ? '<b class="hot">' + esc(x.slice(1)) + '</b>' : esc(x));
-      }).join('');
-      return '<dt>' + D.QUICK_COLS[i] + '</dt><dd>' + t + '</dd>';
+      return '<dt>' + D.QUICK_COLS[i] + '</dt><dd>' + quickText(c) + '</dd>';
     }).join('') + '</dl></div>';
     if (d.extra.length) h += '<ul>' + d.extra.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
     if (full) {
