@@ -161,6 +161,7 @@ button,input{font:inherit;color:inherit}
 .star dt{font-weight:700;color:var(--ink2)}
 .star dd{margin:0}
 .star ul{margin:10px 0 0;padding-left:18px;font-size:.9rem}
+.star .quick{margin-top:10px;border-top:1px dashed var(--hair);padding-top:8px}.star .quick dl{grid-template-columns:6.2em 1fr}.star .quick dt{white-space:nowrap}.star .quick .hot{color:var(--cinnabar);font-weight:700}
 .star .more{margin-top:10px;border-top:1px dashed var(--hair);padding-top:8px}
 
 /* 百科／計法 */

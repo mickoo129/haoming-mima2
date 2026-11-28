@@ -231,6 +231,14 @@
     h += '<p class="sub">' + st.wx + '｜' + esc(d.trait) + '｜核心象意：' + esc(d.core) + '<br>' + st.levels.map(function (lv, i) { return lv.join(' ') + '（' + E.LEVEL_SCORE[i] + '）'; }).join('　') + '</p>';
     if (d.intro) h += '<p>' + esc(d.intro) + '</p>';
     h += '<dl>' + [['優點', d.pros], ['缺點', d.cons], ['事業', d.job], ['錢財', d.wealth], ['感情', d.love], ['健康', d.health]].map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl>';
+    if (D.QUICK[k]) h += '<div class="quick"><p class="sub">' + src('bj') + ' 八星詳情速記表</p><dl>' + D.QUICK[k].map(function (c, i) {
+      var t = c.map(function (x, j) {
+        var glue = j ? '、' : '';
+        if (x.charAt(0) === '+') { glue = ''; x = x.slice(1); }
+        return glue + (x.charAt(0) === '!' ? '<b class="hot">' + esc(x.slice(1)) + '</b>' : esc(x));
+      }).join('');
+      return '<dt>' + D.QUICK_COLS[i] + '</dt><dd>' + t + '</dd>';
+    }).join('') + '</dl></div>';
     if (d.extra.length) h += '<ul>' + d.extra.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul>';
     if (full) {
       var rows = [['流年', D.LIUNIAN[k]], ['工作', D.CAREER[k]], ['行業', D.INDUSTRY[k]], ['財運', D.WEALTH[k]], ['婚姻', D.LOVE[k]], ['健康', D.HEALTH[k]], ['成交', D.DEAL[k]], ['車牌', D.PLATE[k]], ['銀行', D.BANK[k]], ['化解', D.RESOLVE[k] ? '用' + D.RESOLVE[k] : ''], ['交友', D.FRIEND[k]], ['談判', D.NEGOTIATE[k]], ['銷售', D.SALES[k]]];

@@ -115,5 +115,13 @@ eq('閏月步驟註明', E.analyse('birth', '2023-03-22').prep.steps[0].indexOf(
   eq('成交技巧有出處', sal.items.filter(i => i.t.indexOf('成交技巧') === 0).every(i => i.src === 'bj'), true);
 }
 
+// 八星詳情速記表：八粒星各七欄
+{
+  const D = require('../js/data.js');
+  eq('速記表八粒星', Object.keys(D.QUICK).length, 8);
+  eq('速記表每粒星七欄', Object.values(D.QUICK).every(v => v.length === 7), true);
+  eq('速記表冇簡體字', /[详记气医财运学习钱说爱脑压闷绝杀祸]/.test(JSON.stringify(D.QUICK)), false);
+}
+
 console.log(fail ? `\n${fail} 項唔啱` : '\n全部通過');
 process.exit(fail ? 1 : 0);
