@@ -31,7 +31,7 @@
   }
   /* 清除掣：有輸入先顯示；撳一下清走號碼（或日期）及結果，游標返回輸入格 */
   function curInput() { return state.kind === 'birth' ? $('birth') : $('num'); }
-  function clrShow() { $('clr').hidden = !curInput().value; }
+  function clrShow() { [].forEach.call(document.querySelectorAll('.clr'), function (b) { b.disabled = !curInput().value; }); }
   function setProfile(p) {
     /* 同組只可揀一個；再撳一次取消 */
     var on = state.profile.indexOf(p) >= 0;
@@ -407,10 +407,10 @@
   setKind('phone'); renderWiki(); renderRules();
 
   ['num', 'birth', 'idBirth'].forEach(function (id) { var el = $(id); if (el) el.addEventListener('input', clrShow); });
-  $('clr').addEventListener('click', function () {
+  [].forEach.call(document.querySelectorAll('.clr'), function (b) { b.addEventListener('click', function () {
     var el = curInput(); el.value = '';
     if (state.kind === 'id' && $('idBirth')) $('idBirth').value = '';
     $('err').textContent = ''; $('out').innerHTML = '';
     clrShow(); el.focus();
-  });
+  }); });
 })();
