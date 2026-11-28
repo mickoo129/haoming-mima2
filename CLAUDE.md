@@ -10,6 +10,7 @@
 - 只顯示呢組號碼有出現嘅星同有觸發嘅規則；每項要有出處標籤。
 - 每次改計算或者 data.js 後跑 `node tests/engine.test.js` 同 `node tests/examples.test.js`，全部要通過；新例子加入測試。
 - 只改用家要求嘅部分，唔好順手刪走或者改寫其他內容。
+- 改完測試通過就直接 commit 同推上 `main`（Netlify 由 `main` 上線），唔使另開分支或者等確認。
 
 ## 檔案
 - `js/engine.js`：計算（拆組、伏位跟前、計分、命格、流年）
