@@ -139,7 +139,7 @@
     h += '<p class="printonly">列印日期：' + new Date().toLocaleDateString('zh-HK') + '　紅＝凶、綠＝吉、灰＝伏位</p>';
     h += '<div class="bignum">' + esc(res.digits) + '</div>';
     var steps = (res.prep.steps || []).slice();
-    if (k === 'phone' && state.profile.length) steps.push('使用者：' + ['male', 'female', 'student', 'elder'].filter(function (x) { return state.profile.indexOf(x) >= 0; }).map(function (x) { return D.PROFILE_NAME[x]; }).join('、'));
+    if (k === 'phone' && state.profile.length) steps.push('身份：' + ['male', 'female', 'student', 'elder'].filter(function (x) { return state.profile.indexOf(x) >= 0; }).map(function (x) { return D.PROFILE_NAME[x]; }).join('、'));
     if (steps.length) h += '<ul class="steps">' + steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>';
     (res.prep.warns || []).forEach(function (w) { h += '<p class="fmtwarn">' + esc(w) + '</p>'; });
 

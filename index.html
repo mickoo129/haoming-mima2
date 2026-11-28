@@ -53,18 +53,12 @@
       <p class="hint" id="dateHint" hidden>輸入新曆日期，系統會用萬年曆轉成農曆月日。</p>
 
       <div class="extra" id="profileBox">
-        <span>使用者（可不選；男性、女性選一項，學生、老年人可另外加選）</span>
-        <div id="profiles">
-          <div class="mini prow" role="group" aria-label="性別">
-            <b>性別</b>
-            <button type="button" data-profile="male" aria-pressed="false">男性</button>
-            <button type="button" data-profile="female" aria-pressed="false">女性</button>
-          </div>
-          <div class="mini prow" role="group" aria-label="其他身份">
-            <b>其他</b>
-            <button type="button" data-profile="student" aria-pressed="false">學生</button>
-            <button type="button" data-profile="elder" aria-pressed="false">老年人</button>
-          </div>
+        <span>身份（可不選，可多選；男性、女性只選一個）</span>
+        <div class="mini" id="profiles" role="group" aria-label="身份">
+          <button type="button" data-profile="male" aria-pressed="false">男性</button>
+          <button type="button" data-profile="female" aria-pressed="false">女性</button>
+          <button type="button" data-profile="student" aria-pressed="false">學生</button>
+          <button type="button" data-profile="elder" aria-pressed="false">老年人</button>
         </div>
       </div>
       <div class="extra col" id="idBirthBox" hidden>
