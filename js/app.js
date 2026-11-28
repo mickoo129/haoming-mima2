@@ -210,7 +210,7 @@
     function secOut(s) { return secHtml('s-' + s.id, s.title, (s.src ? src(s.src) + ' ' : '') + esc(s.intro), '<div class="rows">' + s.items.map(rowHtml).join('') + '</div>', s.items.length, g(s.id)); }
     var seen = [];
     res.pairs.forEach(function (p) { if (seen.indexOf(p.star) < 0) seen.push(p.star); });
-    h += topicsHtml(seen);
+    h += topicsHtml(seen, res);
     secs.filter(function (s) { return g(s.id) === 0; }).forEach(function (s) { h += secOut(s); });
     if (k === 'id') h += renderCycles(res);
     secs.filter(function (s) { return g(s.id) === 1; }).forEach(function (s) { h += secOut(s); });
@@ -252,17 +252,18 @@
 
   /* 按主題看：把出現的星在同一主題的速記表關鍵詞放在一起，每行連到該星的完整解讀 */
   var TOPICS = [['事業', [2]], ['財運', [3]], ['婚姻', [4]], ['健康', [5]], ['學習', [6]], ['性格', [0, 1]]];
-  function topicsHtml(seen) {
+  function topicsHtml(seen, res) {
+    var cnt = {}; res.pairs.forEach(function (q) { cnt[q.star] = (cnt[q.star] || 0) + 1; });
     var stars = seen.filter(function (k) { return D.QUICK[k]; });
     if (!stars.length) return '';
     var inner = '<div class="topics">' + TOPICS.map(function (tp) {
       return '<div class="topic"><h3>' + tp[0] + '</h3><ul>' + stars.map(function (k) {
         var cls = S[k].pol === '吉' ? 'j' : S[k].pol === '凶' ? 'x' : 'f';
         var txt = tp[1].map(function (i) { return (tp[1].length > 1 ? (i ? '不好：' : '好：') : '') + quickText(D.QUICK[k][i]); }).join('；');
-        return '<li><a class="sn ' + cls + '" href="#st-' + k + '">' + nm(k) + '</a>' + txt + '</li>';
+        return '<li><a class="sn ' + cls + '" href="#st-' + k + '">' + nm(k) + '<small>' + cnt[k] + ' 組</small></a>' + txt + '</li>';
       }).join('') + '</ul></div>';
     }).join('') + '</div>';
-    return secHtml('s-topics', '按主題看', src('bj') + ' 筆記「八星詳情速記表」關鍵詞，只列這組號碼出現的星；撳星名看該星完整解讀。', inner, null, 0);
+    return secHtml('s-topics', '按主題看', src('bj') + ' 「八星詳情速記表」關鍵詞，只列這組號碼出現的星（組數連跟它的伏位）；撳星名看該星完整解讀。', inner, null, 0);
   }
 
   function starBlock(k, full) {
