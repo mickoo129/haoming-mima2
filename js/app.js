@@ -27,7 +27,11 @@
     if (PH[k]) $('num').placeholder = PH[k];
     $('err').textContent = '';
     $('out').innerHTML = '';
+    clrShow();
   }
+  /* 清除掣：有輸入先顯示；撳一下清走號碼（或日期）及結果，游標返回輸入格 */
+  function curInput() { return state.kind === 'birth' ? $('birth') : $('num'); }
+  function clrShow() { $('clr').hidden = !curInput().value; }
   function setProfile(p) {
     /* 同組只可揀一個；再撳一次取消 */
     var on = state.profile.indexOf(p) >= 0;
@@ -401,4 +405,12 @@
   tt.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
   if (!window.solarLunar) $('err').textContent = '萬年曆未能載入，出生日期及流年現時段暫時無法計算，請重新整理。';
   setKind('phone'); renderWiki(); renderRules();
+
+  ['num', 'birth', 'idBirth'].forEach(function (id) { var el = $(id); if (el) el.addEventListener('input', clrShow); });
+  $('clr').addEventListener('click', function () {
+    var el = curInput(); el.value = '';
+    if (state.kind === 'id' && $('idBirth')) $('idBirth').value = '';
+    $('err').textContent = ''; $('out').innerHTML = '';
+    clrShow(); el.focus();
+  });
 })();

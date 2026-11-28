@@ -51,6 +51,7 @@ button,input{font:inherit;color:inherit}
 .field input{flex:1;min-width:0;border:1.5px solid var(--hair);background:#fff;border-radius:12px;padding:12px 14px;font-family:var(--serif);font-size:1.45rem;letter-spacing:.14em;font-weight:600;min-height:56px;-webkit-appearance:none;appearance:none}
 .field input[type=date]{font-family:var(--sans);font-size:1.05rem;letter-spacing:0}
 .field input::placeholder{color:#9AA59F;font-family:var(--sans);font-size:1rem;letter-spacing:0;font-weight:400}
+.clrrow{display:flex;justify-content:flex-end;margin-top:6px;min-height:0}.clr{border:1px solid var(--hair);background:#fff;color:var(--ink);border-radius:999px;padding:6px 14px;font-size:.92rem;cursor:pointer;min-height:36px}.clr:hover{border-color:var(--slate)}.clr[hidden]{display:none}
 .go{flex:none;border:0;border-radius:12px;background:var(--cinnabar);color:#fff;font-weight:700;padding:0 22px;font-size:1.05rem;cursor:pointer;min-height:56px;letter-spacing:.2em}
 .hint{color:var(--ink2);font-size:.82rem;margin:6px 0 0}
 .extra{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:.88rem;color:var(--ink2)}
