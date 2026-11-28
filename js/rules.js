@@ -135,9 +135,25 @@
     return sec('zero', '後五位 0：宮位與身體部位', it);
   }
 
+  /* 身份可以兩樣一齊揀：性別（男／女）一個＋年齡（學生／老年人）一個 */
+  function profileList(profile) {
+    if (!profile) return [];
+    var l = Array.isArray(profile) ? profile : [profile];
+    return ['male', 'female', 'student', 'elder'].filter(function (k) { return l.indexOf(k) >= 0; });
+  }
   function profileSection(res, profile) {
+    var list = profileList(profile);
+    if (!list.length) return sec('profile', '身份組合', [item('未選擇身份。可選性別（男性或女性）及年齡（學生或老年人），兩項可同時選；選了會顯示教材對應的禁號及組合。', 'xt', 'info')]);
+    var it = [];
+    list.forEach(function (p) {
+      var sub = profileItems(res, p);
+      if (list.length > 1) sub.forEach(function (x) { x.t = D.PROFILE_NAME[p] + ' · ' + x.t; });
+      it = it.concat(sub);
+    });
+    return sec('profile', '身份組合（' + list.map(function (p) { return D.PROFILE_NAME[p]; }).join('、') + '）', it);
+  }
+  function profileItems(res, profile) {
     var it = [], d = res.digits;
-    if (!profile) return sec('profile', '身份組合', [item('未選擇身份。選擇男性、女性、學生或老年人後，會顯示教材對應的禁號及組合。', 'xt', 'info')]);
     var P = D.PROFILE[profile];
     if (profile === 'female') {
       var ban = D.WOMEN_BAN.nums.concat(['109', '901']).filter(function (x, i, a) { return a.indexOf(x) === i; }).filter(function (x) { return d.indexOf(x) >= 0; });
@@ -174,7 +190,7 @@
       if (m4.length) it.push(item(P[3], 'jc', 'warn', m4.filter(function (x, i, a) { return a.indexOf(x) === i; }).join('、')));
     }
     if (!it.length) it.push(item('教材對「' + D.PROFILE_NAME[profile] + '」列出的號碼及組合，這組都沒有出現。', 'xt', 'ok'));
-    return sec('profile', '身份組合（' + D.PROFILE_NAME[profile] + '）', it);
+    return it;
   }
 
   /* 吉星後接凶星（連續三碼，吉在前、凶在後） */
@@ -281,7 +297,8 @@
     if (!has(res, 'jueming')) return null;
     var it = [], J = D.JUEMING_DEEP, sc = res.scores.total.jueming || 0;
     it.push(item('絕命計分：' + (res.scores.parts.jueming || []).join('，') + '，合計 ' + sc + ' 分（12／21＝100、69／96＝75、48／84＝50、37／73＝25；伏位跟絕命時加入伏位組分數）。', 'bj', 'info'));
-    if (profile !== 'female' && sc > 100) it.push(item(D.NOTES.manJue + '（這組 ' + sc + ' 分' + (profile === 'male' ? '' : '，適用於男性') + '）', 'bj', 'bad'));
+    var pl = profileList(profile);
+    if (pl.indexOf('female') < 0 && sc > 100) it.push(item(D.NOTES.manJue + '（這組 ' + sc + ' 分' + (pl.indexOf('male') >= 0 ? '' : '，適用於男性') + '）', 'bj', 'bad'));
     if (res.digits.indexOf('121') >= 0) it.push(item(D.NOTES.jue121, 'bj', 'warn', '121'));
     ['intro', 'energy', 'three', 'rule', 'money', 'invest', 'job'].forEach(function (k) { it.push(item(J[k], 'bj', 'info')); });
     return sec('jueming', '絕命深度分析', it, { intro: '老師筆記，只用於手機。' });

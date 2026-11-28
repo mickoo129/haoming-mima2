@@ -89,5 +89,17 @@ const Rr = require('../js/rules.js');
 const peo = Rr.build(E.analyse('birth', '1948-02-10'), {}).find(s => s.id === 'people');
 eq('禍害多的註明伏位', peo.items.some(i => i.t.indexOf('禍害多的（3 組，其中 2 組是跟禍害的伏位）') >= 0), true);
 
+// 身份：性別＋年齡一齊揀
+{
+  const ph = E.analyse('phone', '91998819');
+  const one = Rr.build(ph, { profile: 'female' }).find(s => s.id === 'profile');
+  const two = Rr.build(ph, { profile: ['elder', 'female'] }).find(s => s.id === 'profile');
+  eq('兩個身份標題', two.title, '身份組合（女性、老年人）');
+  eq('兩個身份有女性項', two.items.some(i => i.t.indexOf('女性 · ') === 0), true);
+  eq('兩個身份有老年人項', two.items.some(i => i.t.indexOf('老年人 · ') === 0), true);
+  eq('女性項數一致', two.items.filter(i => i.t.indexOf('女性 · ') === 0).length, one.items.length);
+  eq('未選身份', Rr.build(ph, { profile: [] }).find(s => s.id === 'profile').title, '身份組合');
+}
+
 console.log(fail ? `\n${fail} 項唔啱` : '\n全部通過');
 process.exit(fail ? 1 : 0);

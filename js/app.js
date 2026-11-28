@@ -4,7 +4,8 @@
   var E = window.HMEngine, D = window.HMData, R = window.HMRules;
   if (!E || !D || !R) { document.body.insertAdjacentHTML('afterbegin', '<p class="err">程式未能載入，請重新整理。</p>'); return; }
   var S = E.STARS;
-  var state = { kind: 'phone', profile: '' };
+  var state = { kind: 'phone', profile: [] };
+  var PGROUP = { male: 'sex', female: 'sex', student: 'age', elder: 'age' };
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function nm(k) { return S[k].name; }
@@ -27,8 +28,14 @@
     $('out').innerHTML = '';
   }
   function setProfile(p) {
-    state.profile = state.profile === p ? '' : p;
-    [].forEach.call(document.querySelectorAll('#profiles button'), function (b) { b.classList.toggle('on', b.dataset.profile === state.profile); });
+    /* 同一行（性別／年齡）只可揀一個；再撳一次取消 */
+    var on = state.profile.indexOf(p) >= 0;
+    state.profile = state.profile.filter(function (x) { return PGROUP[x] !== PGROUP[p]; });
+    if (!on) state.profile.push(p);
+    [].forEach.call(document.querySelectorAll('#profiles button'), function (b) {
+      var sel = state.profile.indexOf(b.dataset.profile) >= 0;
+      b.classList.toggle('on', sel); b.setAttribute('aria-pressed', sel ? 'true' : 'false');
+    });
   }
   function run() {
     $('err').textContent = '';
@@ -131,7 +138,7 @@
     h += '<p class="printonly">列印日期：' + new Date().toLocaleDateString('zh-HK') + '　紅＝凶、綠＝吉、灰＝伏位</p>';
     h += '<div class="bignum">' + esc(res.digits) + '</div>';
     var steps = (res.prep.steps || []).slice();
-    if (k === 'phone' && state.profile) steps.push('使用者：' + D.PROFILE_NAME[state.profile]);
+    if (k === 'phone' && state.profile.length) steps.push('使用者：' + ['male', 'female', 'student', 'elder'].filter(function (x) { return state.profile.indexOf(x) >= 0; }).map(function (x) { return D.PROFILE_NAME[x]; }).join('、'));
     if (steps.length) h += '<ul class="steps">' + steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>';
     (res.prep.warns || []).forEach(function (w) { h += '<p class="fmtwarn">' + esc(w) + '</p>'; });
 
