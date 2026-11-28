@@ -77,7 +77,7 @@
       code: code, solar: { y: y, m: m, d: d }, lunar: L, base: base, yearNum: yn,
       explain: y + '年' + m + '月' + d + '日（新曆）→ 萬年曆農曆' + (L.leap ? '閏' : '') + L.month + '月' + L.day + '日；' +
         (L.year !== y ? '（農曆仍屬 ' + L.year + ' 年；年份照老師做法用新曆 ' + y + ' 年）' : '') +
-        y + '－' + base + '＝' + yn + '，接農曆月「' + L.month + '」（個位數不加 0）及日「' + (L.day < 10 ? '0' : '') + L.day + '」（個位數加 0）→ ' + code
+        y + '－' + base + '＝' + yn + '，接農曆月「' + L.month + '」（個位數不加 0' + (L.leap ? '；閏月照寫月份數字，待老師確認' : '') + '）及日「' + (L.day < 10 ? '0' : '') + L.day + '」（個位數加 0）→ ' + code
     };
   }
 

@@ -101,5 +101,12 @@ eq('禍害多的註明伏位', peo.items.some(i => i.t.indexOf('禍害多的（3
   eq('未選身份', Rr.build(ph, { profile: [] }).find(s => s.id === 'profile').title, '身份組合');
 }
 
+// 學生、老年人可同時加揀
+eq('三個身份標題', Rr.build(E.analyse('phone', '91998819'), { profile: ['student', 'elder', 'female'] }).find(s => s.id === 'profile').title, '身份組合（女性、學生、老年人）');
+// 凶的提示 0 項唔顯示
+eq('門牌冇凶提示唔顯示 0 項', (r => Rr.summary(r, Rr.build(r, {})))(E.analyse('address', 'B座 1203')).some(t => t.indexOf('凶的提示 0') >= 0), false);
+// 閏月註明
+eq('閏月步驟註明', E.analyse('birth', '2023-03-22').prep.steps[0].indexOf('閏月照寫月份數字') > 0, true);
+
 console.log(fail ? `\n${fail} 項唔啱` : '\n全部通過');
 process.exit(fail ? 1 : 0);

@@ -5,13 +5,14 @@
   if (!E || !D || !R) { document.body.insertAdjacentHTML('afterbegin', '<p class="err">程式未能載入，請重新整理。</p>'); return; }
   var S = E.STARS;
   var state = { kind: 'phone', profile: [] };
-  var PGROUP = { male: 'sex', female: 'sex', student: 'age', elder: 'age' };
+  /* 男女只可揀一個；學生、老年人各自獨立，可以加揀 */
+  var PGROUP = { male: 'sex', female: 'sex', student: 'student', elder: 'elder' };
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function nm(k) { return S[k].name; }
   function src(k) { return k ? '<span class="src ' + k + '">' + D.SRC[k] + '</span>' : ''; }
   function todayIso() { var t = new Date(); return t.getFullYear() + '-' + (t.getMonth() + 1) + '-' + t.getDate(); }
-  var PH = { phone: '輸入手機號碼，例如 98764321', id: '輸入身份證號碼，例如 A123456(7)', plate: '輸入車牌，例如 AB1234', address: '輸入門牌，例如 12B', account: '輸入帳號或密碼，例如 012345678', other: '輸入任何數字，例如 VIP123' };
+  var PH = { phone: '例如 98764321', id: '例如 A123456(7)', plate: '例如 AB1234', address: '例如 12B', account: '例如 012345678', other: '例如 VIP123' };
 
   /* ---------- 輸入 ---------- */
   function setKind(k) {
@@ -28,7 +29,7 @@
     $('out').innerHTML = '';
   }
   function setProfile(p) {
-    /* 同一行（性別／年齡）只可揀一個；再撳一次取消 */
+    /* 同組只可揀一個；再撳一次取消 */
     var on = state.profile.indexOf(p) >= 0;
     state.profile = state.profile.filter(function (x) { return PGROUP[x] !== PGROUP[p]; });
     if (!on) state.profile.push(p);
@@ -157,15 +158,17 @@
     var watch = [], seenW = {};
     secs.forEach(function (s) { if (s.id === 'story') return; s.items.forEach(function (x) {
       if (x.lv !== 'bad') return;
-      var br = x.t.match(/^【([^】]*)】/), pq = x.t.match(/批斷問題：([^。]*)/);
+      var pre = (x.t.match(/^(男性|女性|學生|老年人) · /) || [''])[0], body = x.t.slice(pre.length);
+      var br = body.match(/^【([^】]*)】/), pq = body.match(/批斷問題：([^。]*)/);
       var t;
       if (br && pq) t = br[1] + '：' + pq[1].split('、')[0];
       else {
-        t = x.t.replace(/^【[^】]*】/, function (m) { return m.slice(1, -1) + '：'; }).split(/[；，。]/)[0];
+        t = body.replace(/^【[^】]*】/, function (m) { return /^【[^】]*】[^；，。]*：/.test(body) ? m : m.slice(1, -1) + '：'; }).split(/[；，。]/)[0];
         var bi = t.indexOf('（');
         if (bi >= 8) t = t.slice(0, bi);
       }
       if (t.length > 30) t = t.slice(0, 30) + '…';
+      t = pre + t;
       if (seenW[t]) return; seenW[t] = 1; watch.push([s.id, t]);
     }); });
     if (watch.length) h += '<div class="watch"><b>要留意</b>' + watch.slice(0, 6).map(function (w) { return '<a href="#s-' + w[0] + '">' + esc(w[1]) + '</a>'; }).join('') + (watch.length > 6 ? '<span>另有 ' + (watch.length - 6) + ' 項，見下面紅色標示</span>' : '') + '</div>';

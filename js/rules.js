@@ -135,7 +135,7 @@
     return sec('zero', '後五位 0：宮位與身體部位', it);
   }
 
-  /* 身份可以兩樣一齊揀：性別（男／女）一個＋年齡（學生／老年人）一個 */
+  /* 身份可以同時揀：男／女揀一個，學生、老年人可另外加揀 */
   function profileList(profile) {
     if (!profile) return [];
     var l = Array.isArray(profile) ? profile : [profile];
@@ -143,7 +143,7 @@
   }
   function profileSection(res, profile) {
     var list = profileList(profile);
-    if (!list.length) return sec('profile', '身份組合', [item('未選擇身份。可選性別（男性或女性）及年齡（學生或老年人），兩項可同時選；選了會顯示教材對應的禁號及組合。', 'xt', 'info')]);
+    if (!list.length) return sec('profile', '身份組合', [item('未選擇身份。可選男性或女性，另可加選學生、老年人；選了會顯示教材對應的禁號及組合。', 'xt', 'info')]);
     var it = [];
     list.forEach(function (p) {
       var sub = profileItems(res, p);
@@ -441,7 +441,7 @@
     var miss = ['shengqi', 'tianyi', 'yannian'].filter(function (k) { return !res.counts[k]; });
     if (miss.length) it.push('缺少：' + miss.map(nm).join('、'));
     var bad = 0; sections.forEach(function (s) { s.items.forEach(function (x) { if (x.lv === 'bad') bad++; }); });
-    if (res.kind !== 'id' && res.kind !== 'birth') it.push('凶的提示 ' + bad + ' 項（紅色）');
+    if (res.kind !== 'id' && res.kind !== 'birth' && bad) it.push('凶的提示 ' + bad + ' 項（紅色）');
     return it;
   }
 
