@@ -128,5 +128,12 @@ eq('中心磁場說明', Rr.build(E.analyse('phone', '98764321'), {}).find(s => 
 // 車牌步驟字眼
 eq('車牌字母步驟', E.analyse('plate', 'HK 2026').prep.steps[0].indexOf('字母轉數字（A＝1 至 Z＝26）') === 0, true);
 
+// 兩個 0 已計「有 2 個或以上的 0」；一個 0 唔計
+{
+  const has = (n) => Rr.build(E.analyse('phone', n), {}).some(sec => sec.items.some(i => i.t.indexOf('手機號碼有 2 個或以上的 0') === 0));
+  eq('2 個 0 有提示', has('60031278'), true);
+  eq('1 個 0 冇提示', has('60131278'), false);
+}
+
 console.log(fail ? `\n${fail} 項唔啱` : '\n全部通過');
 process.exit(fail ? 1 : 0);

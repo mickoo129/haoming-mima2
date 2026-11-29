@@ -155,7 +155,7 @@
       var m = p.follow ? '跟' + nm(p.follow) : (p.score != null ? st.grade + ' ' + p.score : st.grade);
       var notes = p.notes.filter(function (n) { return n.indexOf('不成星') < 0 && n.indexOf('不在八星') < 0; });
       return '<div class="bead ' + st.pol + (p.follow ? ' fol' : '') + '" title="' + esc(notes.join('；')) + '"><span class="n">' + esc(p.display) + '</span><span class="s">' + nm(p.star) + '</span><span class="m">' + esc(m) + (notes.length ? '<br>' + esc(notes.join('；')) : '') + '</span></div>';
-    }).join('') + '</div><p class="beadnote">分數按黃表：最強 100、次強 75、次弱 50、最弱 25。' + esc(R.SPLIT[k]) + '</p>';
+    }).join('') + '</div><p class="beadnote">大吉、小吉、大凶、小凶是星的類別；數字是能量，按黃表：最強 100、次強 75、次弱 50、最弱 25。' + esc(R.SPLIT[k]) + '</p>';
 
     h += '<ul class="verdict">' + sum.map(function (s) {
       var cls = /凶）|尾 0|缺少|凶的提示/.test(s) ? 'x' : (/吉）|命格/.test(s) ? 'j' : '');
@@ -313,7 +313,7 @@
     h += list('老師筆記', Object.keys(D.NOTES).map(function (k) { var n = D.NOTES[k]; return typeof n === 'string' ? n : n.t; }).concat([D.LIUSHA5.bad, '六煞中有 5（156，457，358，259）：' + D.LIUSHA5.five]), 'bj');
     h += list('吉星後接凶星', Object.keys(D.JI_XIONG).map(function (key) { var a = key.split('|'), d = D.JI_XIONG[key]; return nm(a[0]) + '＋' + nm(a[1]) + '（例：' + d[0] + '）批斷問題：' + d[1] + ' 原義：' + d[2]; }), 'zl');
     h += list('車牌', Object.keys(D.PLATE).map(function (k) { return nm(k) + '：' + D.PLATE[k]; }).concat(D.PLATE_COMBO.map(function (c) { return c.t; }), [D.PLATE_LIUSHA], D.PLATE_EXAMPLES), 'jc');
-    h += list('銀行卡／密碼', Object.keys(D.BANK).map(function (k) { return nm(k) + '：' + D.BANK[k]; }).concat(D.BANK_COMBO.map(function (c) { return c.t; }), ['不好的銀行咭密碼結尾：' + D.BANK_BAD_END.join('；'), '守不住錢財的密碼特徵：' + D.PASSWORD_KEEP.join('；')]), 'jc');
+    h += list('銀行卡／密碼', Object.keys(D.BANK).map(function (k) { return nm(k) + '：' + D.BANK[k]; }).concat(D.BANK_COMBO.map(function (c) { return c.t; }), ['不好的銀行卡密碼結尾：' + D.BANK_BAD_END.join('；'), '守不住錢財的密碼特徵：' + D.PASSWORD_KEEP.join('；')]), 'jc');
     h += list('不好的產品定價設定結尾', D.PRICE_BAD.map(function (x) { return x[0] + '：' + x[1]; }).concat(D.PRICE_EXAMPLES), 'jc');
     h += list('2026 丙午年必須警惕的手機號碼', [D.Y2026.jueming.t, D.Y2026.sensitiveIntro + ' ' + Object.keys(D.Y2026.sensitive).map(function (k) { return k + '：' + D.Y2026.sensitive[k]; }).join('；'), D.Y2026.zero, D.Y2026.wugui.t], 'bj');
     var J = D.JUEMING_DEEP;

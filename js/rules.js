@@ -89,7 +89,7 @@
     if (last4.indexOf('0') >= 0) it.push(item('手機號碼最後 4 個位不可以為 0', 'jc', 'bad', last4));
     var p4 = E.bridgePairs(last4, 'phone').filter(function (p) { return p.rawStar && isX(p.rawStar); });
     if (p4.length) it.push(item('手機號碼最後 4 個位絕對不可以是凶星（' + p4.map(function (p) { return nm(p.rawStar); }).join('、') + '）', 'jc', 'bad', p4.map(function (p) { return p.display; }).join('、')));
-    if (zeros >= 2) it.push(item('手機號碼多於 2 個 0，成為別人踏腳石（號碼中有 ' + zeros + ' 個 0）', 'jc', 'bad'));
+    if (zeros >= 2) it.push(item('手機號碼有 2 個或以上的 0，成為別人踏腳石（號碼中有 ' + zeros + ' 個 0）', 'jc', 'bad'));
     if (!has(res, 'tianyi')) it.push(item('號碼中沒有「天醫」（13，27，49，68），財運不理想，賺錢辛苦，婚姻不和諧', 'jc', 'warn'));
     if (!has(res, 'shengqi') || !has(res, 'tianyi')) it.push(item('號碼中沒有「生氣＋天醫」，缺乏貴人運，還是靠自己，賺錢比較辛苦' + (!has(res, 'shengqi') && !has(res, 'tianyi') ? '（生氣、天醫都沒有）' : !has(res, 'shengqi') ? '（缺生氣）' : '（缺天醫）'), 'jc', 'warn'));
     var wj = adj(res, 'wugui', 'jueming').concat(hitsIn(res, ['218', '812']));
@@ -362,12 +362,12 @@
     var prev = res.pairs[res.pairs.length - 2];
     if (prev && isX(prev.star) && last.star === 'shengqi') bad.push(D.BANK_BAD_END[1] + '（' + prev.display + '／' + last.display + '）');
     if (/0$|05$/.test(d)) bad.push(D.BANK_BAD_END[2]);
-    if (bad.length) it.push(item('不好的銀行咭密碼結尾：' + bad.join('；'), 'jc', 'bad'));
+    if (bad.length) it.push(item('不好的銀行卡密碼結尾：' + bad.join('；'), 'jc', 'bad'));
     if (last.star !== 'yannian') it.push(item('守不住錢財的密碼特徵：' + D.PASSWORD_KEEP[0], 'jc', 'warn'));
     var xn = 0; XIONG.forEach(function (k) { xn += res.rawCounts[k] || 0; });
     if (xn >= 2) it.push(item('守不住錢財的密碼特徵：' + D.PASSWORD_KEEP[1] + '（這組有 ' + xn + ' 組凶星）【「太多」以 2 組或以上計，系統設定】', 'jc', 'warn'));
     if (/0$/.test(d)) it.push(item('守不住錢財的密碼特徵：' + D.PASSWORD_KEEP[2], 'jc', 'bad'));
-    return sec('account', '銀行帳號／密碼：錢財進出', it, { intro: '教材「銀行卡」、「不好的銀行咭密碼結尾」、「守不住錢財的密碼特徵」。' });
+    return sec('account', '銀行帳號／密碼：錢財進出', it, { intro: '教材「銀行卡」、「不好的銀行卡密碼結尾」、「守不住錢財的密碼特徵」。' });
   }
 
   function addressSection(res) {
