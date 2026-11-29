@@ -176,7 +176,8 @@
       var b = birthCode(raw);
       return { kind: kind, digits: b.code, birth: b, steps: [b.explain] };
     }
-    var text = String(raw || '').trim();
+    /* 全形數字、字母（中文輸入法常見）轉為半形 */
+    var text = String(raw || '').replace(/[\uFF01-\uFF5E]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); }).replace(/\u3000/g, ' ').trim();
     if (!text) throw new Error('請輸入號碼。');
     if (kind === 'id') {
       var r = idDigits(text);
@@ -190,6 +191,7 @@
     var c = convertLetters(text, kind);
     var steps = [], warns = [], digits = c.digits;
     if (c.steps.length) steps.push('字母轉數字（A＝1 至 Z＝26）：' + c.steps.join('、') + ' → ' + c.digits);
+    if (kind === 'address' && c.steps.length > 2) warns.push('門牌只需輸入數字及單位字母（例如 12B），Flat、F 等英文字不用輸入。');
     if (kind === 'phone') {
       var m = digits.match(/^(?:00)?852(\d{8})$/);
       if (m) { steps.push('已去掉區號 852 → ' + m[1]); digits = m[1]; }

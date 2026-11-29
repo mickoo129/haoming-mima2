@@ -149,7 +149,7 @@
     if (steps.length) h += '<ul class="steps">' + steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>';
     (res.prep.warns || []).forEach(function (w) { h += '<p class="fmtwarn">' + esc(w) + '</p>'; });
 
-    h += '<p class="beadhead">每組顯示：數字、星名、吉凶等級及黃表分數；「跟」＝伏位跟上一組。</p>';
+    h += '<p class="beadhead">每組顯示：數字、星名、吉凶類別及黃表分數；「跟」＝伏位跟上一組。</p>';
     h += '<div class="beads">' + res.pairs.map(function (p) {
       var st = S[p.star];
       var m = p.follow ? '跟' + nm(p.follow) : (p.score != null ? st.grade + ' ' + p.score : st.grade);

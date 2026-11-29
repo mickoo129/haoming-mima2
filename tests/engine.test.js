@@ -135,5 +135,12 @@ eq('車牌字母步驟', E.analyse('plate', 'HK 2026').prep.steps[0].indexOf('�
   eq('1 個 0 冇提示', has('60131278'), false);
 }
 
+// 全形數字、字母
+eq('全形手機', E.analyse('phone', '９８７６　４３２１').digits, '98764321');
+eq('全形身份證', E.analyse('id', 'Ｋ３６８７１７（１）').digits, E.analyse('id', 'K368717(1)').digits);
+// 門牌英文字提示
+eq('門牌英文字提示', E.analyse('address', 'Flat 5, 10/F').prep.warns.some(w => w.indexOf('Flat、F 等英文字不用輸入') > 0), true);
+eq('門牌單位字母冇提示', E.analyse('address', '12B').prep.warns.length, 0);
+
 console.log(fail ? `\n${fail} 項唔啱` : '\n全部通過');
 process.exit(fail ? 1 : 0);
