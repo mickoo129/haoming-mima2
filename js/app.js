@@ -166,6 +166,7 @@
     secs.forEach(function (s) { if (s.id === 'story') return; s.items.forEach(function (x) {
       if (x.lv !== 'bad') return;
       var pre = (x.t.match(/^(男性|女性|學生|老年人) · /) || [''])[0], body = x.t.slice(pre.length);
+      body = body.replace(/〔[^〕]*〕/g, ''); /* 要留意只作摘要，原文註明留喺下面完整內容 */
       var br = body.match(/^【([^】]*)】/), pq = body.match(/批斷問題：([^。]*)/);
       var t;
       if (br && pq) t = br[1] + '：' + pq[1].split('、')[0];

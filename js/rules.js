@@ -89,7 +89,7 @@
     if (last4.indexOf('0') >= 0) it.push(item('手機號碼最後 4 個位不可以為 0', 'jc', 'bad', last4));
     var p4 = E.bridgePairs(last4, 'phone').filter(function (p) { return p.rawStar && isX(p.rawStar); });
     if (p4.length) it.push(item('手機號碼最後 4 個位絕對不可以是凶星（' + p4.map(function (p) { return nm(p.rawStar); }).join('、') + '）', 'jc', 'bad', p4.map(function (p) { return p.display; }).join('、')));
-    if (zeros >= 2) it.push(item('手機號碼多個 2 個 0，成為別人踏腳石（號碼中有 ' + zeros + ' 個 0）', 'jc', 'bad'));
+    if (zeros >= 2) it.push(item('手機號碼多個〔原文如此，疑為「多過」〕 2 個 0，成為別人踏腳石（號碼中有 ' + zeros + ' 個 0）', 'jc', 'bad'));
     if (!has(res, 'tianyi')) it.push(item('號碼中沒有「天醫」（13，27，49，68），財運不理想，賺錢辛苦，婚姻不和諧', 'jc', 'warn'));
     if (!has(res, 'shengqi') || !has(res, 'tianyi')) it.push(item('號碼中沒有「生氣＋天醫」，缺乏貴人運，還是靠自己，賺錢比較辛苦' + (!has(res, 'shengqi') && !has(res, 'tianyi') ? '（生氣、天醫都沒有）' : !has(res, 'shengqi') ? '（缺生氣）' : '（缺天醫）'), 'jc', 'warn'));
     var wj = adj(res, 'wugui', 'jueming').concat(hitsIn(res, ['218', '812']));
