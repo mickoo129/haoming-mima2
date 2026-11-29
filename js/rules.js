@@ -220,7 +220,7 @@
       });
     }
     if (!it.length) return null;
-    return sec('combo', '星曜組合', it, { intro: '教材「三數成像常用語」、「不同命格組合的健康特征」、「不同命格組合的感情，婚姻特征」；組合以相連兩組計。' });
+    return sec('combo', '星曜組合', it, { intro: '教材「三數成像常用語」、「不同命格組合的健康特徵」、「不同命格組合的感情，婚姻特徵」；組合以相連兩組計。' });
   }
 
   function listSection(res) {
@@ -373,7 +373,7 @@
   function addressSection(res) {
     var it = [];
     present(res).forEach(function (k) { it.push(item(nm(k) + '｜健康：' + D.HEALTH[k] + '｜感情：' + D.LOVE[k], 'jc', isX(k) ? 'warn' : 'info')); });
-    return sec('address', '門牌：家宅與家人', it, { intro: '教材未有門牌專頁，以下用「健康特征」及「感情，婚姻特征」兩張表，按這組出現的星列出。' });
+    return sec('address', '門牌：家宅與家人', it, { intro: '教材未有門牌專頁，以下用「健康特徵」及「感情，婚姻特徵」兩張表，按這組出現的星列出。' });
   }
 
   function otherSection(res) {
@@ -392,7 +392,7 @@
   function birthSection(res) {
     var m = res.mingge, it = [];
     var cnt = Object.keys(m.counts).map(function (k) { return nm(k) + ' ×' + m.counts[k] + (m.best[k] != null ? '（最強一組：' + E.LEVEL_NAME[m.best[k]] + '）' : ''); });
-    it.push(item('先天命格：' + nm(m.star) + '命格。判斷方法：數哪顆星最多；數目相同就比黃表能量，最強那粒為命格。這組：' + cnt.join('、') + '。判斷：' + m.by + '。', 'xy', 'ok'));
+    it.push(item('先天命格：' + nm(m.star) + '命格。判斷方法：數哪顆星最多；數目相同就比黃表能量，最強那顆為命格。這組：' + cnt.join('、') + '。判斷：' + m.by + '。', 'xy', 'ok'));
     var k = m.star, St = D.STAR[k];
     it.push(item(nm(k) + '命格｜優點：' + St.pros + '｜缺點：' + St.cons, 'jc', 'info'));
     it.push(item(nm(k) + '命格｜適合的工作：' + D.CAREER[k] + '｜財運：' + D.WEALTH[k] + '｜感情：' + D.LOVE[k] + '｜健康：' + D.HEALTH[k], 'jc', 'info'));
