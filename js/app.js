@@ -293,8 +293,12 @@
 
   /* ---------- 百科 ---------- */
   function renderWiki() {
-    var h = '<div class="doc"><div class="stars">' + E.STAR_ORDER.map(function (k) { return starBlock(k, true); }).join('') + '</div>';
-    function list(title, arr, s) { return '<h2>' + esc(title) + '</h2><div class="rows">' + arr.map(function (t) { return '<div class="row">' + esc(t) + '<div class="meta">' + src(s) + '</div></div>'; }).join('') + '</div>'; }
+    var heads = [];
+    var WS = { '如何看手機號碼的好壞': '號碼好壞', '絕對不能用的磁場': '不能用的磁場', '分析手機號碼的次序': '分析次序', '手機號碼後五位 0': '後五位 0', '使用者：老年人': '老年人', '使用者：女性': '女性', '使用者：學生': '學生', '使用者：男性': '男性',
+      '疾病號及任何位置': '疾病號', '三數成像常用語': '三數成像', '命格組合：健康': '健康組合', '命格組合：感情婚姻': '婚姻組合', '不同的崗位配合適的磁場': '崗位配磁場',
+      '不好的產品定價設定結尾': '產品定價', '2026 丙午年必須警惕的手機號碼': '2026 警惕號碼' };
+    var h = '<div class="doc"><div class="stars">' + E.STAR_ORDER.map(function (k) { return '<div id="w-' + k + '">' + starBlock(k, true) + '</div>'; }).join('') + '</div>';
+    function list(title, arr, s) { var id = 'w-h' + heads.length; var sh = title.replace(/（.*$/, ''); heads.push([id, WS[sh] || sh]); return '<h2 id="' + id + '">' + esc(title) + '</h2><div class="rows">' + arr.map(function (t) { return '<div class="row">' + esc(t) + '<div class="meta">' + src(s) + '</div></div>'; }).join('') + '</div>'; }
     h += list('如何看手機號碼的好壞', D.PHONE_RULE_TEXT.end, 'jc');
     h += list('絕對定律', D.PHONE_RULE_TEXT.law, 'jc');
     h += list('絕對不能用的磁場', D.PHONE_RULE_TEXT.never, 'jc');
@@ -319,7 +323,10 @@
     var J = D.JUEMING_DEEP;
     h += list('絕命深度分析', [J.intro, J.energy, J.three, J.rule, J.money, J.invest, J.job, D.NOTES.manJue, D.NOTES.jue121], 'bj');
     h += list('銷售攻略', [D.SALES_INTRO, D.SALES_SCORE, '課堂總結：較易成交為六煞、天醫、絕命；相對難搞為延年。'], 'bj');
-    $('wiki').innerHTML = h + '</div>';
+    /* 頂部跳轉列：八粒星＋各部分資料，內容照舊全部直接顯示 */
+    var nav = '<nav class="jump wide" aria-label="跳到"><span class="jg">八星</span>' + E.STAR_ORDER.map(function (k) { return '<a href="#w-' + k + '">' + nm(k) + '</a>'; }).join('') +
+      '<span class="jg">資料</span>' + heads.map(function (x) { return '<a href="#' + x[0] + '">' + esc(x[1]) + '</a>'; }).join('') + '</nav>';
+    $('wiki').innerHTML = nav + h + '</div>';
   }
 
   /* ---------- 計法 ---------- */
@@ -369,15 +376,18 @@
   });
   window.addEventListener('afterprint', function () { document.body.classList.remove('brief'); });
   var tt = $('toTop'), spyT = null, lock = null;
-  function navBottom() { var nav = document.querySelector('.jump'); return nav ? nav.getBoundingClientRect().bottom : 0; }
+  /* 分析頁同八星百科各有一條跳轉列，用而家睇得到嗰條 */
+  function curNav() { var ns = document.querySelectorAll('.jump'); for (var i = 0; i < ns.length; i++) if (ns[i].offsetParent !== null) return ns[i]; return null; }
+  function navBottom() { var nav = curNav(); return nav ? nav.getBoundingClientRect().bottom : 0; }
   function mark(cur) {
-    var nav = document.querySelector('.jump'); if (!nav) return;
+    var nav = curNav(); if (!nav) return;
     [].forEach.call(nav.querySelectorAll('a'), function (a) { a.classList.toggle('on', a === cur); });
+    if (!cur && nav.scrollLeft > 0) nav.scrollTo({ left: 0, behavior: 'smooth' });
     if (cur && nav.scrollWidth > nav.clientWidth) { var l = cur.offsetLeft - 40; if (Math.abs(nav.scrollLeft - l) > 4) nav.scrollTo({ left: l, behavior: 'smooth' }); }
   }
   /* 而家喺邊一部分：標題頂部已經去到導覽列下面就算 */
   function spy() {
-    var nav = document.querySelector('.jump'); if (!nav || lock) return;
+    var nav = curNav(); if (!nav || lock) return;
     var lim = navBottom() + 24, cur = null;
     var links = nav.querySelectorAll('a');
     [].forEach.call(links, function (a) { var t = document.getElementById(a.getAttribute('href').slice(1)); if (t && t.getBoundingClientRect().top <= lim) cur = a; });
@@ -385,17 +395,19 @@
     mark(cur);
   }
   /* 撳掣：準確碌到標題啱啱喺導覽列下面，並即刻亮返撳嗰粒；用家自己再碌先恢復自動判斷 */
-  $('out').addEventListener('click', function (e) {
+  function jumpClick(e) {
     var a = e.target.closest('.jump a'); if (!a) return;
     var t = document.getElementById(a.getAttribute('href').slice(1)); if (!t) return;
     e.preventDefault();
     lock = a; mark(a);
-    var nav = document.querySelector('.jump'), bar = document.querySelector('.bar');
+    var nav = curNav(), bar = document.querySelector('.bar');
     var navH = nav.getBoundingClientRect().height, barH = bar.getBoundingClientRect().height;
     var y = window.scrollY + t.getBoundingClientRect().top - barH - navH - 8;
     window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
     history.replaceState(null, '', '#' + t.id);
-  });
+  }
+  $('out').addEventListener('click', jumpClick);
+  $('wiki').addEventListener('click', jumpClick);
   function unlock() { if (lock) { lock = null; } }
   ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(function (ev) { window.addEventListener(ev, function (e) { if (ev === 'mousedown' && e.target.closest && e.target.closest('.jump')) return; unlock(); }, { passive: true }); });
   window.addEventListener('scroll', function () {

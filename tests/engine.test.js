@@ -142,5 +142,9 @@ eq('全形身份證', E.analyse('id', 'Ｋ３６８７１７（１）').digits, 
 eq('門牌英文字提示', E.analyse('address', 'Flat 5, 10/F').prep.warns.some(w => w.indexOf('Flat、F 等英文字不用輸入') > 0), true);
 eq('門牌單位字母冇提示', E.analyse('address', '12B').prep.warns.length, 0);
 
+// 1911 年以前出生
+{ let msg = ''; try { E.analyse('birth', '1900-01-31'); } catch (e) { msg = e.message; } eq('1911 年前提示', msg.indexOf('1911 年以前出生') > 0, true); }
+eq('1911 年照計', E.analyse('birth', '1911-03-01').digits.length > 0, true);
+
 console.log(fail ? `\n${fail} 項唔啱` : '\n全部通過');
 process.exit(fail ? 1 : 0);

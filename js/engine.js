@@ -69,6 +69,7 @@
     var p = String(iso || '').split('-');
     var y = +p[0], m = +p[1], d = +p[2];
     if (!y || !m || !d) throw new Error('請選擇出生日期。');
+    if (y < 1911) throw new Error('老師計法由 1911 年起計，1911 年以前出生未有說明。');
     var L = toLunar(y, m, d);
     var base = y <= 2000 ? 1911 : 1971;
     var yn = y - base;
