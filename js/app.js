@@ -338,9 +338,15 @@
     h += list('絕命深度分析', [J.intro, J.energy, J.three, J.rule, J.money, J.invest, J.job, D.NOTES.manJue, D.NOTES.jue121], 'bj');
     h += list('銷售攻略', [D.SALES_INTRO, D.SALES_SCORE, '課堂總結：較易成交為六煞、天醫、絕命；相對難搞為延年。'], 'bj');
     /* 頂部跳轉列：八粒星＋各部分資料，內容照舊全部直接顯示 */
-    var nav = '<h2 class="sr-only">八星百科</h2><nav class="jump wide" aria-label="跳到"><span class="jg">八星</span>' + E.STAR_ORDER.map(function (k) { return '<a href="#w-' + k + '">' + nm(k) + '</a>'; }).join('') +
-      '<span class="jg">資料</span>' + heads.map(function (x) { return '<a href="#' + x[0] + '">' + esc(x[1]) + '</a>'; }).join('') + '</nav>';
+    var nav = '<h2 class="sr-only">八星百科</h2><div class="jwrap"><button type="button" class="jarr" data-d="-1" aria-label="跳轉列向左捲">‹</button><nav class="jump wide" aria-label="跳到"><span class="jg">八星</span>' + E.STAR_ORDER.map(function (k) { return '<a href="#w-' + k + '">' + nm(k) + '</a>'; }).join('') +
+      '<span class="jg">資料</span>' + heads.map(function (x) { return '<a href="#' + x[0] + '">' + esc(x[1]) + '</a>'; }).join('') + '</nav><button type="button" class="jarr" data-d="1" aria-label="跳轉列向右捲">›</button></div>';
     $('wiki').innerHTML = nav + h + '</div>';
+    /* 電腦用滑鼠拉唔到橫向跳轉列：左右箭咀逐段捲 */
+    var wn = $('wiki').querySelector('.jump.wide'), arrs = $('wiki').querySelectorAll('.jarr');
+    function arrState() { if (!wn.clientWidth) return; arrs[0].disabled = wn.scrollLeft <= 2; arrs[1].disabled = wn.scrollLeft + wn.clientWidth >= wn.scrollWidth - 2; }
+    [].forEach.call(arrs, function (b) { b.addEventListener('click', function () { wn.scrollBy({ left: +b.dataset.d * wn.clientWidth * 0.7, behavior: 'smooth' }); }); });
+    wn.addEventListener('scroll', arrState, { passive: true }); window.addEventListener('resize', arrState); setTimeout(arrState, 0);
+    $('t-wiki').addEventListener('click', function () { setTimeout(arrState, 50); });
   }
 
   /* ---------- 計法 ---------- */
@@ -407,6 +413,8 @@
   function mark(cur) {
     var nav = curNav(); if (!nav) return;
     [].forEach.call(nav.querySelectorAll('a'), function (a) { a.classList.toggle('on', a === cur); });
+    /* 只係著燈嗰粒改變先自動捲跳轉列，免得用家用箭咀捲開之後又被拉返轉頭 */
+    if (nav._cur === cur) return; nav._cur = cur;
     if (!cur && nav.scrollLeft > 0) nav.scrollTo({ left: 0, behavior: 'smooth' });
     if (cur && nav.scrollWidth > nav.clientWidth) { var l = cur.offsetLeft - 40; if (Math.abs(nav.scrollLeft - l) > 4) nav.scrollTo({ left: l, behavior: 'smooth' }); }
   }

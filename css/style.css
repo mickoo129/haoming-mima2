@@ -203,3 +203,13 @@ button,input{font:inherit;color:inherit}
 /* 窄畫面（或放大 200%）：號碼字距收窄，8 位數放得晒 */
 @media (max-width:360px){.field input{letter-spacing:.04em;font-size:1.4rem;padding:12px 10px}}
 #out:focus{outline:none}
+
+/* 八星百科跳轉列：外層黏頂，電腦（滑鼠）顯示左右箭咀 */
+.jwrap{position:sticky;top:61px;z-index:10;display:flex;align-items:center;gap:6px;margin:16px -16px 0;padding:0 16px;background:rgba(236,240,235,.96);backdrop-filter:blur(6px)}
+.jwrap .jump{position:static;flex:1;min-width:0;margin:0;padding-left:0;padding-right:0;background:none;backdrop-filter:none}
+.jarr{display:none;flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--hair);background:var(--sheet);color:var(--ink);font-size:1.4rem;line-height:1;cursor:pointer;align-items:center;justify-content:center}
+.jarr:hover:not(:disabled){border-color:var(--ink)}
+.jarr:disabled{opacity:.35;cursor:default}
+@media (hover:hover) and (pointer:fine){.jwrap .jarr{display:inline-flex}}
+@media (min-width:760px){.jwrap{margin:16px 0 0;padding:0}}
+@media print{.jwrap{display:none}}
