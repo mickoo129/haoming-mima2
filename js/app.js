@@ -17,7 +17,7 @@
   /* ---------- 輸入 ---------- */
   function setKind(k) {
     state.kind = k;
-    [].forEach.call(document.querySelectorAll('#kinds button'), function (b) { b.classList.toggle('on', b.dataset.kind === k); b.setAttribute('aria-checked', b.dataset.kind === k); });
+    [].forEach.call(document.querySelectorAll('#kinds button'), function (b) { b.classList.toggle('on', b.dataset.kind === k); b.setAttribute('aria-checked', b.dataset.kind === k); b.tabIndex = b.dataset.kind === k ? 0 : -1; });
     $('roleHint').innerHTML = '<b>' + esc(R.ROLE[k].tag) + '</b>' + esc(R.ROLE[k].t);
     $('profileBox').hidden = k !== 'phone';
     $('textBox').hidden = k === 'birth';
@@ -43,15 +43,26 @@
     });
   }
   function run() {
-    $('err').textContent = '';
+    $('err').textContent = ''; markErr(false);
     var raw = state.kind === 'birth' ? $('birth').value : $('num').value;
     var res;
     try { res = E.analyse(state.kind, raw); }
-    catch (e) { $('err').textContent = e.message; $('out').innerHTML = ''; return; }
+    catch (e) { $('err').textContent = e.message; $('out').innerHTML = ''; markErr(true); $('sr').textContent = ''; return; }
     var secs = R.build(res, { profile: state.profile, today: new Date() });
     $('out').innerHTML = renderResult(res, secs);
     beadLines();
     $('out').firstElementChild.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    /* 讀屏：讀出解讀完成及總結 */
+    var vd = document.querySelector('#out .verdict');
+    $('sr').textContent = '';
+    setTimeout(function () { $('sr').textContent = '解讀完成：' + res.digits + '。' + (vd ? vd.innerText.replace(/\s*\n\s*/g, '；') : ''); }, 60);
+  }
+  /* 出錯時標明輸入格有錯，並連去錯誤提示 */
+  function markErr(on) {
+    [$('num'), $('birth')].forEach(function (el) {
+      if (on && el === curInput()) { el.setAttribute('aria-invalid', 'true'); el.setAttribute('aria-describedby', 'err'); }
+      else { el.removeAttribute('aria-invalid'); el.removeAttribute('aria-describedby'); }
+    });
   }
 
   /* 珠串換行時，新一行開頭不畫連接線 */
@@ -150,11 +161,11 @@
     (res.prep.warns || []).forEach(function (w) { h += '<p class="fmtwarn">' + esc(w) + '</p>'; });
 
     h += '<p class="beadhead">每組顯示：數字、星名、吉凶類別及黃表分數；「跟」＝伏位跟上一組。</p>';
-    h += '<div class="beads">' + res.pairs.map(function (p) {
+    h += '<div class="beads" role="list" aria-label="拆組結果">' + res.pairs.map(function (p) {
       var st = S[p.star];
       var m = p.follow ? '跟' + nm(p.follow) : (p.score != null ? st.grade + ' ' + p.score : st.grade);
       var notes = p.notes.filter(function (n) { return n.indexOf('不成星') < 0 && n.indexOf('不在八星') < 0; });
-      return '<div class="bead ' + st.pol + (p.follow ? ' fol' : '') + '" title="' + esc(notes.join('；')) + '"><span class="n">' + esc(p.display) + '</span><span class="s">' + nm(p.star) + '</span><span class="m">' + esc(m) + (notes.length ? '<br>' + esc(notes.join('；')) : '') + '</span></div>';
+      return '<div class="bead ' + st.pol + (p.follow ? ' fol' : '') + '" role="listitem" aria-label="' + esc(p.display + '，' + nm(p.star) + '，' + m + (notes.length ? '，' + notes.join('；') : '')) + '" title="' + esc(notes.join('；')) + '"><span class="n">' + esc(p.display) + '</span><span class="s">' + nm(p.star) + '</span><span class="m">' + esc(m) + (notes.length ? '<br>' + esc(notes.join('；')) : '') + '</span></div>';
     }).join('') + '</div><p class="beadnote">大吉、小吉、大凶、小凶是星的類別；數字是能量，按黃表：最強 100、次強 75、次弱 50、最弱 25。' + esc(R.SPLIT[k]) + '</p>';
 
     h += '<ul class="verdict">' + sum.map(function (s) {
@@ -327,7 +338,7 @@
     h += list('絕命深度分析', [J.intro, J.energy, J.three, J.rule, J.money, J.invest, J.job, D.NOTES.manJue, D.NOTES.jue121], 'bj');
     h += list('銷售攻略', [D.SALES_INTRO, D.SALES_SCORE, '課堂總結：較易成交為六煞、天醫、絕命；相對難搞為延年。'], 'bj');
     /* 頂部跳轉列：八粒星＋各部分資料，內容照舊全部直接顯示 */
-    var nav = '<nav class="jump wide" aria-label="跳到"><span class="jg">八星</span>' + E.STAR_ORDER.map(function (k) { return '<a href="#w-' + k + '">' + nm(k) + '</a>'; }).join('') +
+    var nav = '<h2 class="sr-only">八星百科</h2><nav class="jump wide" aria-label="跳到"><span class="jg">八星</span>' + E.STAR_ORDER.map(function (k) { return '<a href="#w-' + k + '">' + nm(k) + '</a>'; }).join('') +
       '<span class="jg">資料</span>' + heads.map(function (x) { return '<a href="#' + x[0] + '">' + esc(x[1]) + '</a>'; }).join('') + '</nav>';
     $('wiki').innerHTML = nav + h + '</div>';
   }
@@ -363,13 +374,24 @@
   }
 
   /* ---------- 綁定 ---------- */
-  document.querySelector('.seg').addEventListener('click', function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    [].forEach.call(document.querySelectorAll('.seg button'), function (t) { t.classList.toggle('on', t === b); });
+  function showTab(b) {
+    [].forEach.call(document.querySelectorAll('.seg button'), function (t) { var on = t === b; t.classList.toggle('on', on); t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; });
     [].forEach.call(document.querySelectorAll('.panel'), function (p) { p.classList.toggle('on', p.id === 'tab-' + b.dataset.tab); });
     window.scrollTo(0, 0);
-  });
+  }
+  document.querySelector('.seg').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) showTab(b); });
   $('kinds').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setKind(b.dataset.kind); });
+  /* 分頁同類別：方向鍵轉換（左右／上下，Home、End） */
+  function arrows(box, sel, act) {
+    box.addEventListener('keydown', function (e) {
+      var bs = [].slice.call(box.querySelectorAll(sel)), i = bs.indexOf(document.activeElement); if (i < 0) return;
+      var n = { ArrowRight: i + 1, ArrowDown: i + 1, ArrowLeft: i - 1, ArrowUp: i - 1, Home: 0, End: bs.length - 1 }[e.key];
+      if (n == null) return;
+      e.preventDefault(); n = (n + bs.length) % bs.length; bs[n].focus(); act(bs[n]);
+    });
+  }
+  arrows(document.querySelector('.seg'), 'button', showTab);
+  arrows($('kinds'), 'button', function (b) { setKind(b.dataset.kind); });
   $('profiles').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setProfile(b.dataset.profile); });
   $('ask').addEventListener('submit', function (e) { e.preventDefault(); run(); });
   $('out').addEventListener('click', function (e) {
@@ -421,7 +443,7 @@
   if (!window.solarLunar) $('err').textContent = '萬年曆未能載入，出生日期及流年現時段暫時無法計算，請重新整理。';
   setKind('phone'); renderWiki(); renderRules();
 
-  ['num', 'birth', 'idBirth'].forEach(function (id) { var el = $(id); if (el) el.addEventListener('input', clrShow); });
+  ['num', 'birth', 'idBirth'].forEach(function (id) { var el = $(id); if (el) el.addEventListener('input', function () { clrShow(); if (el.getAttribute('aria-invalid')) { markErr(false); } }); });
   [].forEach.call(document.querySelectorAll('.clr'), function (b) { b.addEventListener('click', function () {
     var el = curInput(); el.value = '';
     if (state.kind === 'id' && $('idBirth')) $('idBirth').value = '';
