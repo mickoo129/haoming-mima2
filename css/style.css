@@ -197,4 +197,4 @@ button,input{font:inherit;color:inherit}
   .seg-y{grid-template-columns:70px 1fr}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-@media print{.bar,.ask,.jump,.totop,.printbar{display:none}.printonly{display:block;font-size:.85rem;margin:6px 0 0}body.brief .sec[data-g="1"],body.brief .sec[data-g="2"],body.brief .legendline{display:none}body.brief #flow,body.brief #s-birth{display:block}.chart,.row,.star,.seg-y{break-inside:avoid}.sec h2,.sec .lead{break-after:avoid}body{background:#fff}}
+@media print{.bar,.ask,.jump,.totop,.printbar{display:none}.printonly{display:block;font-size:.85rem;margin:6px 0 0}body.brief .sec[data-g="1"],body.brief .sec[data-g="2"],body.brief .legendline{display:none}body.brief #flow,body.brief #s-birth{display:block}body.brief .timeline:has(.near) .seg-y:not(.near){display:none}.briefonly{display:none}body.brief .briefonly{display:block}.chart,.row,.star,.seg-y{break-inside:avoid}.sec h2,.sec .lead{break-after:avoid}body{background:#fff}}

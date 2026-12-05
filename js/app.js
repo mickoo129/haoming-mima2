@@ -195,7 +195,7 @@
     }); });
     if (watch.length) h += '<div class="watch"><b>要留意</b>' + watch.slice(0, 6).map(function (w) { return '<a href="#s-' + w[0] + '">' + esc(w[1]) + (w[4].length > 1 ? '（見' + w[4].map(function (id) { return SHORT[id] || id; }).join('、') + '）' : '') + '</a>'; }).join('') + (watch.length > 6 ? '<span>另有 ' + (watch.length - 6) + ' 項，見下面紅色標示</span>' : '') + '</div>';
     h += '<p class="colorkey"><span class="ck x"></span>紅：凶，要避免　<span class="ck w"></span>金：留意　<span class="ck j"></span>綠：吉　<span class="hit">命中</span> 這組號碼確實出現的數字</p>';
-    h += '<div class="printbar"><button type="button" data-print="all">列印全部</button><button type="button" data-print="brief">精簡列印</button><span>精簡列印只印命盤、要留意、警示部分' + (k === 'id' ? '及流年' : '') + (k === 'birth' ? '及先天命格' : '') + '</span></div>';
+    h += '<div class="printbar"><button type="button" data-print="all">列印全部</button><button type="button" data-print="brief">精簡列印</button><span>精簡列印只印命盤、要留意、警示部分' + (k === 'id' ? ($('idBirth').value ? '及現時段與之後兩段流年' : '及流年') : '') + (k === 'birth' ? '及先天命格' : '') + '</span></div>';
     h += '</div>' + luoshu(res) + '</div>';
 
     var GNAME = ['警示', '運勢', '實用'];
@@ -236,12 +236,15 @@
     }
     h += '<div class="timeline">' + res.cycles.map(function (c, i) {
       var st = S[c.star], k = c.star;
-      return '<div class="seg-y ' + st.pol + (cur && i === cur.idxXu ? ' now' : '') + '"><div class="age">' + c.from + '–' + c.to + '<small>歲' + (c.round > 1 ? '・第 ' + c.round + ' 輪' : '') + '</small></div><div>' +
+      /* 精簡列印只印現時段（虛歲及實歲）及之後兩段 */
+      var lo = cur ? Math.min(cur.idxXu, cur.idxShi) : -1, near = cur && i >= lo && i <= cur.idxXu + 2;
+      return '<div class="seg-y ' + st.pol + (cur && i === cur.idxXu ? ' now' : '') + (near ? ' near' : '') + '"><div class="age">' + c.from + '–' + c.to + '<small>歲' + (c.round > 1 ? '・第 ' + c.round + ' 輪' : '') + '</small></div><div>' +
         '<div class="who">「' + esc(c.pair.pair) + '」' + nm(k) + ' <span class="src xt">' + esc(st.grade) + (c.followed ? '，伏位跟上一段' : '') + '</span></div>' +
         '<p>' + src('bj') + ' ' + D.LIUNIAN5[k].map(function (t, j) { return (j + 1) + '. ' + esc(t); }).join('　') + '</p>' +
         '<p>' + src('jc') + ' ' + esc(D.LIUNIAN[k]) + '</p>' +
         '<p>' + src('jc') + ' <b>事業</b> ' + esc(D.CAREER[k]) + '　<b>感情</b> ' + esc(D.LOVE[k]) + '　<b>健康</b> ' + esc(D.HEALTH[k]) + '</p></div></div>';
     }).join('') + '</div>';
+    if (cur) h += '<p class="printonly briefonly">精簡列印只印現時段及之後兩段；完整流年請用「完整列印」或在畫面查看。</p>';
     return secHtml('flow', '身份證流年', '0–13 歲第一段，之後每 5 年一段至 98 歲。流年運勢五點筆記的原圖未在資料夾，文字取自舊工具，待核對。', h);
   }
 
